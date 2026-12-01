@@ -1,5 +1,7 @@
 # Fradelli Design System
 
+<img src="https://raw.githubusercontent.com/fradelli/design-system/main/docs/assets/fradelli-fdll-escuro-1024.png" alt="Fradelli (FDLL)" width="128" height="128" />
+
 The shared source of visual identity and primitives used by Sandicts, Kaizen, and future products in the Fradelli ecosystem.
 
 ## Current status
