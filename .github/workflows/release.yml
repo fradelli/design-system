@@ -4,11 +4,15 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact MIT-licensed package version on main
+        required: true
+        type: string
 
 permissions:
-  contents: write
-  pull-requests: write
-  packages: write
+  contents: read
 
 concurrency:
   group: release-main
@@ -17,9 +21,13 @@ concurrency:
 jobs:
   release:
     name: Version or publish package
-    if: github.repository == 'fradelli/design-system'
+    if: github.repository == 'fradelli/design-system' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+      packages: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,3 +72,60 @@ jobs:
           push-git-tags: true
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  public-npm:
+    name: Publish and verify the public npm package
+    if: github.repository == 'fradelli/design-system' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          registry-url: https://registry.npmjs.org
+      - name: Check selected version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+            if (manifest.version !== process.env.RELEASE_VERSION || manifest.license !== "MIT") {
+              throw new Error("The input must match the MIT-licensed package version on main.");
+            }
+          '
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run ci
+      - name: Publish to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_PUBLIC_PUBLISH_TOKEN }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          node scripts/verify-publish-context.mjs
+          cd .tmp/package
+          npm_package="$PWD/fradelli-ui-$RELEASE_VERSION.tgz"
+          test -f "$npm_package"
+          cd "$(mktemp -d)"
+          npm publish "$npm_package" --registry=https://registry.npmjs.org --access=public
+      - name: Verify anonymous exact-version installation
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          cd "$(mktemp -d)"
+          printf '{"name":"public-npm-install-check","version":"1.0.0","private":true}\n' > package.json
+          touch empty.npmrc empty-global.npmrc
+          npm install --userconfig="$PWD/empty.npmrc" --globalconfig="$PWD/empty-global.npmrc" \
+            --registry=https://registry.npmjs.org --save-exact --ignore-scripts "@fradelli/ui@$RELEASE_VERSION"
+          node -e '
+            const installed = require("./package-lock.json").packages["node_modules/@fradelli/ui"];
+            if (installed?.version !== process.env.RELEASE_VERSION || !installed.integrity) {
+              throw new Error("Expected an exact public version and lockfile integrity.");
+            }
+          '

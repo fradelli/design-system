@@ -31,6 +31,12 @@ describe("release configuration", () => {
     expect(workflow).toContain("packages: write");
     expect(workflow).toContain("changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51");
     expect(workflow).toContain("NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}");
-    expect(workflow).not.toContain("workflow_dispatch");
+    const [githubPackages, publicNpm] = workflow.split("\n  public-npm:");
+    expect(githubPackages).toContain("github.event_name == 'push'");
+    expect(publicNpm).toContain("github.event_name == 'workflow_dispatch'");
+    expect(publicNpm).toContain("github.ref == 'refs/heads/main'");
+    expect(publicNpm).not.toContain(": write");
+    expect(publicNpm).toContain("node scripts/verify-publish-context.mjs");
+    expect(publicNpm).toContain("--registry=https://registry.npmjs.org --access=public");
   });
 });

@@ -4,7 +4,11 @@ The shared source of visual identity and primitives used by Sandicts, Kaizen, an
 
 ## Current status
 
-This repository contains the architectural contract, governance rules, and the `@fradelli/ui` package. Its dark-first visual foundation includes color, typography, spacing, radius, focus, and motion tokens, along with shared primitives. The package is distributed privately through GitHub Packages. Releases use an automated Changesets workflow.
+This repository contains the architectural contract, governance rules, and the `@fradelli/ui` package. Its dark-first visual foundation includes color, typography, spacing, radius, focus, and motion tokens, along with shared primitives. GitHub Packages releases use the automated Changesets workflow.
+
+For versions published on public npm, run `npm install --save-exact @fradelli/ui@<version>` in a project that resolves the `@fradelli` scope through the public registry. No install token is required.
+
+To publish an exact version publicly, run the Release workflow manually from `main` after the version PR merges. Supply the version from `package.json`. Configure the repository secret `NPM_PUBLIC_PUBLISH_TOKEN` with npm publish permission for the package. The workflow validates the tarball and verifies anonymous installation after publication.
 
 The KAN-222 scaffold produces an ESM tarball with TypeScript declarations and an explicit CSS entry point. Release automation validates the package, creates a version PR, and publishes only after that PR merges.
 
@@ -216,7 +220,7 @@ The Design System does not own complete calendars, reservations, courts, workout
 
 ## License
 
-This public repository does not currently have a `LICENSE` file. Source visibility must not be interpreted as an automatic grant of reuse rights. Decide the license policy before any potential public package distribution.
+The design system uses the [MIT license](LICENSE). The [public npm distribution decision](docs/decisions/0007-public-npm-distribution.md) describes the planned publication channel.
 
 ## Catalog and composition
 
