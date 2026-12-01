@@ -26,6 +26,7 @@ if (
 }
 const expectedFiles = [
   "CHANGELOG.md",
+  "LICENSE",
   "dist/components/accordion/index.d.ts",
   "dist/components/accordion/index.js",
   "README.md",
