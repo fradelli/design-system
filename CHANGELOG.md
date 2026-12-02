@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0
+
+### Minor Changes
+
+- 08c2394: Add `@fradelli/ui/distribution-bar`, a stacked bar that shows how a total is divided between named parts, with a text legend. The consumer passes `parts` (`label`, `count`, and a ColorSwatch palette `color`) and the `emptyText` shown when the total is zero. The bar has an accessible name with every nonzero count, which `aria-label` can replace, and `legend={false}` hides the legend. It is a custom primitive built with package tokens, because the Mira registry has no recipe for it. No dependency is added and existing subpaths do not change.
+- 0c0f3a8: Export every icon of the pinned `lucide-react` version from `@fradelli/ui/lucide-icons`. Import icons by name; the `icons` map and namespace lookups stay outside the supported API.
+- fc6ead4: Add the Mira form and selection recipes as six new subpaths: `@fradelli/ui/textarea`, `@fradelli/ui/input-group`, `@fradelli/ui/combobox`, `@fradelli/ui/toggle`, `@fradelli/ui/toggle-group`, and `@fradelli/ui/button-group`. They follow the official shadcn/ui Base UI Mira recipes, with the recipe colors mapped to the package tokens. Combobox results come from the consumer: pass the filtered `items` and `filter={null}`. For a ToggleGroup with exactly one selected item, ignore the empty value in `onValueChange`. No dependency is added and existing subpaths do not change.
+- 2daa348: Add the Mira navigation and display recipes as six new subpaths: `@fradelli/ui/tabs`, `@fradelli/ui/breadcrumb`, `@fradelli/ui/pagination`, `@fradelli/ui/avatar`, `@fradelli/ui/spinner`, and `@fradelli/ui/empty`. They follow the official shadcn/ui Base UI Mira recipes, with the recipe colors mapped to the package tokens. The consumer writes every label: `Breadcrumb`, `Pagination`, and `Spinner` require `aria-label`; `PaginationPrevious` and `PaginationNext` require `text` and `aria-label`; `BreadcrumbEllipsis` and `PaginationEllipsis` require `label`. No dependency is added and existing subpaths do not change.
+
 ## 0.8.1
 
 ### Patch Changes
