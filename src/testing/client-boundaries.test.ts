@@ -24,6 +24,12 @@ const boundaries = new Map([
   ["src/components/native-select/index.tsx", false],
   ["src/components/collapsible/index.tsx", true],
   ["src/components/skeleton/index.tsx", false],
+  ["src/components/textarea/index.tsx", false],
+  ["src/components/input-group/index.tsx", true],
+  ["src/components/combobox/index.tsx", true],
+  ["src/components/toggle/index.tsx", true],
+  ["src/components/toggle-group/index.tsx", true],
+  ["src/components/button-group/index.tsx", true],
 ]);
 
 describe("React client boundaries", () => {
