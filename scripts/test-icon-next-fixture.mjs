@@ -36,6 +36,8 @@ const drawings = [
   "ArrowClockwise",
   "CheckCircle",
 ];
+const lucideNames = ["ArrowLeft", "ChevronDown", "ExternalLink"];
+const lucideFile = (name) => name.replace(/(?<!^)(?=[A-Z])/gu, "-").toLowerCase();
 
 async function removeFixtureOutput(path) {
   const target = resolve(path);
@@ -57,6 +59,7 @@ function clientSource(names, updated = false) {
   return (
     '"use client";\nimport { useState } from "react";\n' +
     names.map((name) => `import { ${name}Icon } from "@fradelli/ui/icons/${name}";`).join("\n") +
+    `\nimport { ${lucideNames.join(", ")} } from "@fradelli/ui/lucide-icons";` +
     `\nexport function ClientIcons() { const [count,setCount] = useState(0); return <section><h2>Client icon fixture${updated ? " updated" : ""}</h2>` +
     names
       .map(
@@ -64,6 +67,7 @@ function clientSource(names, updated = false) {
           `<${name}Icon size={20} weight="regular" data-drawing="${name}" aria-hidden="true" focusable="false" />`,
       )
       .join("") +
+    lucideNames.map((name) => `<${name} data-lucide="${name}" aria-hidden="true" />`).join("") +
     '<button type="button" onClick={() => setCount(count+1)}>Count {count}</button></section>; }\n'
   );
 }
@@ -165,6 +169,7 @@ try {
       await page.getByRole("button", { name: "Count 1" }).waitFor();
       if (
         (await page.locator("[data-drawing]").count()) !== count ||
+        (await page.locator("svg[data-lucide]").count()) !== lucideNames.length ||
         (await page.locator("[data-server-icon]").count()) !== 2
       )
         throw new Error("Server/client icons did not hydrate correctly.");
@@ -217,6 +222,18 @@ try {
       .sort();
     if (JSON.stringify(bundledNames) !== JSON.stringify([...names].sort()))
       throw new Error(`Unexpected client icon modules: ${bundledNames.join(", ")}`);
+    const lucideModules = [...modules].filter(([name]) => name.includes("lucide-react/"));
+    const lucideIconNames = lucideModules
+      .map(
+        ([name]) =>
+          name.match(/lucide-react\/(?:dist\/esm|src)\/icons\/([a-z0-9-]+)\.(?:m?js|ts)$/u)?.[1],
+      )
+      .filter(Boolean)
+      .sort();
+    if (lucideIconNames.includes("index"))
+      throw new Error("The Lucide icons map reached the client bundle.");
+    if (JSON.stringify(lucideIconNames) !== JSON.stringify(lucideNames.map(lucideFile).sort()))
+      throw new Error(`Unexpected client Lucide icon modules: ${lucideIconNames.join(", ")}`);
     const phosphorModules = [...modules].filter(([name]) => name.includes("@phosphor-icons/react"));
     if (phosphorModules.some(([name]) => /\/(?:csr|IconBase|context)\b/iu.test(name)))
       throw new Error("SSR icon imports unexpectedly retained the CSR context path.");
@@ -229,6 +246,7 @@ try {
       clientJsGzipBytes,
       iconWrapperModules: iconModules.length,
       phosphorModules: phosphorModules.length,
+      lucideModules: lucideModules.map(([name]) => name.replace(/^.*lucide-react\//u, "")),
       analyzedIconSourceBytes: [...iconModules, ...phosphorModules].reduce(
         (total, [, source]) => total + Buffer.byteLength(source),
         0,

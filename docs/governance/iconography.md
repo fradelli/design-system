@@ -41,3 +41,26 @@ changing its props requires an explicit breaking-change review. New upstream dra
 require a dependency upgrade and release; using an already published drawing does not.
 Publish only through the Release workflow on main. Consumers install an exact published
 version and roll back their pin/lockfile together if necessary.
+
+## Lucide
+
+`@fradelli/ui/lucide-icons` re-exports every name of the exactly pinned `lucide-react`
+version except `default`. New Mira recipes use Lucide; the Phosphor entry points above
+stay public.
+
+Import each icon by name:
+
+```tsx
+import { ArrowLeft, ExternalLink } from "@fradelli/ui/lucide-icons";
+```
+
+- Use named imports only. Bundlers keep only the icons a module imports.
+- Never import the `icons` map, which references every icon.
+- Never import a namespace (`import * as Icons`) or look an icon up by name at runtime.
+  Each of these keeps the whole catalog in the client bundle.
+- The entry also passes through Lucide helpers such as `Icon`, `createLucideIcon`,
+  `LucideProvider`, and `useLucideContext`. They are not reviewed design system API.
+
+SemVer: the complete Lucide catalog is a compatible minor. A Lucide upgrade that
+removes or renames an exported name requires an explicit breaking-change review before
+release, because consumers import those names directly.
