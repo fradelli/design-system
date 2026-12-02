@@ -6,6 +6,15 @@ import { PlusIcon } from "../../icons/generated/Plus.js";
 import { PencilSimpleIcon } from "../../icons/generated/PencilSimple.js";
 import { XIcon } from "../../icons/generated/X.js";
 import type { IconProps } from "../../icons/icon.types.js";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  ExternalLink,
+  X,
+} from "../../lucide-icons/index.js";
 
 const meta = { title: "Foundations/Icons", parameters: { layout: "padded" } } satisfies Meta;
 export default meta;
@@ -74,4 +83,41 @@ export const WeightsAndSizes: Story = {
       </p>
     </div>
   ),
+};
+
+const lucideViewerIcons = [
+  { name: "ArrowLeft", Icon: ArrowLeft },
+  { name: "ArrowRight", Icon: ArrowRight },
+  { name: "Check", Icon: Check },
+  { name: "ChevronDown", Icon: ChevronDown },
+  { name: "ChevronRight", Icon: ChevronRight },
+  { name: "ExternalLink", Icon: ExternalLink },
+  { name: "X", Icon: X },
+];
+export const Lucide: Story = {
+  render: () => (
+    <div className="grid gap-4">
+      <ul className="flex flex-wrap gap-4">
+        {lucideViewerIcons.map(({ name, Icon }) => (
+          <li key={name} className="flex min-w-0 items-center gap-2">
+            <Icon size={20} aria-hidden="true" focusable="false" data-lucide-icon={name} />
+            <code>{name}</code>
+          </li>
+        ))}
+      </ul>
+      <p>
+        Import Lucide icons by name from @fradelli/ui/lucide-icons; never look them up in the icons
+        map.
+      </p>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const { name } of lucideViewerIcons) {
+      const icon = canvasElement.querySelector(`svg[data-lucide-icon="${name}"]`);
+      await expect(icon).toHaveAttribute("aria-hidden", "true");
+    }
+    await expect(canvasElement.ownerDocument.documentElement.scrollWidth).toBeLessThanOrEqual(
+      canvasElement.ownerDocument.documentElement.clientWidth,
+    );
+  },
 };
