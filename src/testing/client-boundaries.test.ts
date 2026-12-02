@@ -36,6 +36,7 @@ const boundaries = new Map([
   ["src/components/avatar/index.tsx", true],
   ["src/components/spinner/index.tsx", false],
   ["src/components/empty/index.tsx", false],
+  ["src/components/distribution-bar/index.tsx", false],
 ]);
 
 describe("React client boundaries", () => {

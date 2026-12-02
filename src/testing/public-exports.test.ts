@@ -19,6 +19,7 @@ const expected = [
   "./combobox",
   "./context-menu",
   "./dialog",
+  "./distribution-bar",
   "./dropdown-menu",
   "./empty",
   "./field",
