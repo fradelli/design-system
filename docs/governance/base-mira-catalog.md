@@ -1,4 +1,4 @@
-# Base UI catalog inventory
+| empty | Present | Official Base Mira recipe; `muted` mapped to `surface-interactive`; see "Navigation and display recipes". || spinner | Present | Official Base Mira recipe; required `aria-label`; see "Navigation and display recipes". || avatar | Present | Official Base Mira recipe; `muted` mapped to `surface-interactive`; see "Navigation and display recipes". || pagination | Present | Official Base Mira recipe; required labels; admitted without a consumer (maintainer exception); see "Navigation and display recipes". || breadcrumb | Present | Official Base Mira recipe; required labels; see "Navigation and display recipes". || tabs | Present | Official Base Mira recipe; admitted without a consumer (maintainer exception); see "Navigation and display recipes". |# Base UI catalog inventory
 
 Scope: shadcn/ui Base UI, Mira, preset `b1HwjY1BI0`. The [official registry](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/bases/base/ui/_registry.ts) contains 65 named registry:ui entries. The [CLI manifest](https://github.com/shadcn-ui/ui/blob/main/packages/shadcn/package.json) reports version 4.23.0. The CLI was not executed. [Mira style source](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/styles/style-mira.css).
 
@@ -119,6 +119,59 @@ Admission checklist ([component admission](component-admission.md#required-check
 6. Keyboard, focus, disabled, and error states are testable: yes, covered by unit and Storybook tests. Loading does not apply.
 7. Maintainable under SemVer: yes, the API is the recipe API.
 8. No copy, navigation, authorization, or business rule: yes. Labels, empty text, results, and filtering stay in the consumer.
+
+### Navigation and display recipes
+
+`@fradelli/ui/tabs`, `breadcrumb`, `pagination`, `avatar`, `spinner`, and `empty` follow the official Base UI Mira recipes, read from `https://ui.shadcn.com/r/styles/base-mira/<name>.json` on 2026-12-02 without running the CLI. Each component exports every part of its recipe. They add no dependency: they use `@base-ui/react`, `class-variance-authority`, and `lucide-react`, which the package already has. All six are additive minor releases.
+
+Consumers and admission:
+
+- `breadcrumb` replaces the breadcrumbs that the playbook roadmap viewer builds by hand (`crumb` in `viewer/app.js`).
+- `avatar` replaces the initials avatar that Suna draws by hand (`optionAvatar` in the app shell context switcher).
+- `spinner` and `empty` are parts of what replaces PendingButton and LoadingRegion in DS-E03-T07 and DS-E03-T08. They moved here from DS-E03-T06 by the maintainer's decision of 2026-12-01. PendingButton and LoadingRegion do not change in this release.
+- `tabs` and `pagination` have no consumer today. The maintainer admitted them on 2026-12-01 as an exception to the DS-E03 scope, because they are widely used: [Component Gallery](https://component.gallery/components/) lists 80 examples of tabs and 48 of pagination, read on 2026-12-01.
+
+Color mapping, done by hand until DS-E03-T02 adds the shadcn token aliases:
+
+| Recipe class | Package token | Components |
+| --- | --- | --- |
+| `muted` | `surface-interactive` | TabsList, AvatarFallback, AvatarGroupCount, EmptyMedia |
+| `ring` | `focus-ring` | TabsTrigger |
+| `background`, `foreground`, `muted-foreground`, `input`, `border`, `primary`, `primary-foreground` | Same name | All |
+
+Other differences from the recipes:
+
+- Imports use this package: relative `.js` paths, `cn` from `src/lib/cn.ts`, and `@base-ui/react/<part>` subpaths.
+- The icon placeholder uses the Lucide names `ChevronRightIcon` (BreadcrumbSeparator, PaginationNext), `ChevronLeftIcon` (PaginationPrevious), `MoreHorizontalIcon` (BreadcrumbEllipsis, PaginationEllipsis), and `Loader2Icon` (Spinner). `cn-rtl-flip` is written as `rtl:rotate-180`, because the package has no `cn-rtl-flip` rule.
+- The consumer owns every label. The recipe English defaults are removed and these props are required: `aria-label` on Breadcrumb, Pagination, and Spinner (recipe: "breadcrumb", "pagination", "Loading"); `text` and `aria-label` on PaginationPrevious and PaginationNext (recipe: "Previous", "Next", "Go to previous page", "Go to next page"); and `label` on BreadcrumbEllipsis and PaginationEllipsis (recipe: "More", "More pages"). This follows the required close labels of DS-E02-T02.
+- BreadcrumbEllipsis and PaginationEllipsis are no longer `aria-hidden`: the recipe hid their screen-reader text along with the icon. The icon alone is hidden, so `label` is read.
+- Pagination drops the recipe `role="navigation"`, which repeats the implicit role of `nav`.
+- The package Button is a native button with `asChild` instead of the Base UI `render` prop. PaginationLink therefore renders `<Button asChild><a /></Button>`. The DOM, `data-slot="pagination-link"`, `aria-current`, and classes match the recipe.
+- Tabs, TabsList, and TabsTrigger write the `data-horizontal`, `data-vertical`, `group-data-horizontal/tabs`, and `group-data-vertical/tabs` variants as `data-[orientation=…]`, the attribute Base UI sets. Tabs also passes `orientation` to the Base UI root, so the arrow keys follow a vertical layout.
+- TabsTrigger adds `fd-focus-managed` and `cursor-default`, as Button does, so the global outline does not double its focus ring. TabsContent drops the recipe `outline-none`, so a focused panel keeps the package focus outline.
+- Tabs, Avatar, AvatarImage, and AvatarFallback accept the Base UI function form of `className`.
+- Breadcrumb adds `"use client"` because BreadcrumbLink calls the Base UI `useRender` hook.
+- Spinner adds `motion-reduce:animate-none`, so the rotation stops with reduced motion even where the global reduced-motion rule is not loaded.
+- EmptyTitle writes `cn-font-heading` as the package `font-heading` utility, as CardTitle does. EmptyDescription types its props as `div`, the element it renders; the recipe types them as `p`.
+
+Behavior to know when composing:
+
+- The arrow keys move the focus through every tab and wrap at the ends. Base UI keeps a disabled tab focusable, as the ARIA tabs pattern allows, but never activates it; the task text asked for focus between enabled tabs only, and this package keeps the Base UI behavior instead of overriding its keyboard handling. The maintainer accepted this difference on 2026-12-02.
+- PaginationPrevious and PaginationNext show `text` from the `sm` breakpoint only; below it the accessible name comes from `aria-label`.
+- BreadcrumbPage is a `span` with `role="link"`, `aria-disabled="true"`, and `aria-current="page"`, as in the recipe. Put it in the last BreadcrumbItem.
+- AvatarFallback shows while the image is missing, loading, or failed. Pass the initials or an icon as its children.
+- Spinner is an `svg` with `role="status"`. Do not put it inside another live region, such as LoadingRegion, or the status is read twice.
+
+Admission checklist ([component admission](component-admission.md#required-checklist)), the same answers for all six:
+
+1. Visual function names: yes.
+2. No app DTO, schema, route, permission, or status in the props: yes. Links take `href` or a custom element from the consumer.
+3. Works without Next.js or a consumer provider: yes.
+4. Product differences through composition, slots, tokens, or `className`: yes, no product flag.
+5. Real use in both products: not required for fundamental primitives. Breadcrumb, Avatar, Spinner, and Empty have the consumers above; Tabs and Pagination are the recorded exception.
+6. Keyboard, focus, disabled, and loading states are testable: yes, covered by unit and Storybook tests. Error applies only to Avatar, whose failed image shows the fallback.
+7. Maintainable under SemVer: yes, the API is the recipe API plus the required labels.
+8. No copy, navigation, authorization, or business rule: yes. Labels, page numbers, routes, and empty text stay in the consumer.
 
 There is no official typography, prose or Markdown recipe in the Base registry; rich-text styling stays in the consumer.
 

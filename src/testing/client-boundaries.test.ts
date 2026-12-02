@@ -30,6 +30,12 @@ const boundaries = new Map([
   ["src/components/toggle/index.tsx", true],
   ["src/components/toggle-group/index.tsx", true],
   ["src/components/button-group/index.tsx", true],
+  ["src/components/tabs/index.tsx", true],
+  ["src/components/breadcrumb/index.tsx", true],
+  ["src/components/pagination/index.tsx", false],
+  ["src/components/avatar/index.tsx", true],
+  ["src/components/spinner/index.tsx", false],
+  ["src/components/empty/index.tsx", false],
 ]);
 
 describe("React client boundaries", () => {
