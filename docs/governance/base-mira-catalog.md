@@ -179,6 +179,32 @@ There is no official typography, prose or Markdown recipe in the Base registry; 
 
 `@fradelli/ui/color-swatch` is a custom fundamental visual primitive, not an upstream Mira component. It displays a 12 px square with the shared 4 px corner radius and palette tokens. Its first consumer is Kaizen's color menu. `color` accepts neutral, the eight categorical colors, and the five pastel colors. It is decorative beside a text label; standalone samples require `aria-label` or `aria-labelledby`. It is noninteractive and adds no dependencies. Applications own selection, persistence, and the meaning of each color. This additive API is a minor release.
 
+### Distribution bar
+
+`@fradelli/ui/distribution-bar` is a custom fundamental visual primitive, not an upstream Mira component. It draws a stacked bar that shows how a total is divided between named parts, with a text legend below it. Its first consumer is the playbook roadmap viewer, whose overview and epic pages draw this bar by hand (`stackedBar` and `statusLegend` in `viewer/app.js`, task PB-E03-T08).
+
+Exception: the Base Mira registry has no recipe for a stacked bar, and its `chart` recipe adds `recharts`. The maintainer decided on 2026-12-01 to build the bar with package tokens instead, as a recorded exception to the Mira recipes, and without any new dependency. A bar of plain elements needs no chart library: it has no axes, tooltips, scales, or animation.
+
+API and behavior:
+
+- `parts` lists `{ label, count, color }` in display order. `color` takes the ColorSwatch palette names (neutral, the eight categorical colors, and the five pastel colors), and both components read the tokens from the same internal map in `src/lib/palette.ts`.
+- Each segment is as wide as its share of the total. A part whose count is zero has no segment. Negative and non-finite counts count as zero.
+- The legend shows every part, zero included, as a ColorSwatch, the label, and the count in text. `legend={false}` hides it, for example on repeated rows that share one legend.
+- The bar has `role="img"` and an accessible name made of each nonzero part as `label: count`, so every count is readable without color even without the legend. `aria-label` replaces that name, for example to change the wording or the language.
+- When the total is zero, the bar shows the consumer's `emptyText` instead of the segments and the legend, and computes no width.
+- It has no state and no `"use client"`, so it renders on the server.
+
+Admission checklist ([component admission](component-admission.md#required-checklist)):
+
+1. Visual function names: yes. The name describes a distribution, not what is counted.
+2. No app DTO, schema, route, permission, or status in the props: yes. Parts are plain label, count, and palette color.
+3. Works without Next.js or a consumer provider: yes.
+4. Product differences through composition, tokens, or `className`: yes, no product flag.
+5. Real use in both products: not required for a fundamental primitive. The first consumer is the roadmap viewer.
+6. Keyboard, focus, disabled, loading, error, and reduced-motion states are testable: it is noninteractive and has no motion; the zero total is its only edge state, covered by unit and Storybook tests.
+7. Maintainable under SemVer: yes. This additive API is a minor release.
+8. No copy, navigation, authorization, or business rule: yes. Labels, counts, colors, their order, and the empty text stay in the consumer.
+
 ### Context menu
 
 The `@fradelli/ui/context-menu` export follows the official Base Mira registry recipe, using shared surface tokens and Lucide icons. Admitted as a fundamental primitive for pointer and keyboard action menus. Source: https://ui.shadcn.com/r/styles/base-mira/context-menu.json.

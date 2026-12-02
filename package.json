@@ -218,6 +218,10 @@
     "./empty": {
       "types": "./dist/components/empty/index.d.ts",
       "import": "./dist/components/empty/index.js"
+    },
+    "./distribution-bar": {
+      "types": "./dist/components/distribution-bar/index.d.ts",
+      "import": "./dist/components/distribution-bar/index.js"
     }
   },
   "sideEffects": [
