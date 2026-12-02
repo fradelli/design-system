@@ -156,7 +156,7 @@ Other differences from the recipes:
 
 Behavior to know when composing:
 
-- The arrow keys move the focus through every tab and wrap at the ends. Base UI keeps a disabled tab focusable, as the ARIA tabs pattern allows, but never activates it; the task text asked for focus between enabled tabs only, and this package keeps the Base UI behavior instead of overriding its keyboard handling.
+- The arrow keys move the focus through every tab and wrap at the ends. Base UI keeps a disabled tab focusable, as the ARIA tabs pattern allows, but never activates it; the task text asked for focus between enabled tabs only, and this package keeps the Base UI behavior instead of overriding its keyboard handling. The maintainer accepted this difference on 2026-12-02.
 - PaginationPrevious and PaginationNext show `text` from the `sm` breakpoint only; below it the accessible name comes from `aria-label`.
 - BreadcrumbPage is a `span` with `role="link"`, `aria-disabled="true"`, and `aria-current="page"`, as in the recipe. Put it in the last BreadcrumbItem.
 - AvatarFallback shows while the image is missing, loading, or failed. Pass the initials or an icon as its children.
