@@ -53,6 +53,12 @@ The producer workflow publishes with the ephemeral `GITHUB_TOKEN` with `packages
 
 Consumer workflows use `GITHUB_TOKEN` with `packages: read` only after receiving explicit access. Authentication failure must stop installation; there is no fallback to copied source, a permanent tarball, or a floating version.
 
+## Public npm publication
+
+After the version PR merges and the automated flow publishes to GitHub Packages, run the `Release` workflow manually from `main` with the version from `package.json`. The `public-npm` job validates the package, publishes the tarball to public npm, and installs that exact version without a token.
+
+npm takes a few minutes to serve a new version, so the install check retries every 30 seconds, up to 10 times. When the version is already on npm, the publish step skips it. A rerun after a failed check therefore publishes nothing again.
+
 ## Recovery and rollback
 
-If the workflow fails before upload, fix the cause and use **Re-run failed jobs** on the same run. Do not create a tag or version manually. If a faulty version has already been published, do not delete or republish it: create a patch Changeset, publish a new version through the normal flow, and temporarily pin affected consumers to the exact last known good version. If only a consumer's access fails, fix **Manage Actions access**. Do not make the package public or add a PAT to a consumer repository.
+If the workflow fails before upload, fix the cause and use **Re-run failed jobs** on the same run. The same applies when only the public npm install check fails after publication. Do not create a tag or version manually. If a faulty version has already been published, do not delete or republish it: create a patch Changeset, publish a new version through the normal flow, and temporarily pin affected consumers to the exact last known good version. If only a consumer's access fails, fix **Manage Actions access**. Do not make the package public or add a PAT to a consumer repository.
