@@ -109,6 +109,11 @@ jobs:
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
           node scripts/verify-publish-context.mjs
+          # A published version cannot be replaced, so a rerun after a failed check skips this step.
+          if npm view "@fradelli/ui@$RELEASE_VERSION" version --registry=https://registry.npmjs.org > /dev/null 2>&1; then
+            echo "::notice::@fradelli/ui@$RELEASE_VERSION is already on npm; skipping publication."
+            exit 0
+          fi
           cd .tmp/package
           npm_package="$PWD/fradelli-ui-$RELEASE_VERSION.tgz"
           test -f "$npm_package"
@@ -117,12 +122,26 @@ jobs:
       - name: Verify anonymous exact-version installation
         env:
           RELEASE_VERSION: ${{ inputs.version }}
+          ATTEMPTS: 10
+          RETRY_SECONDS: 30
         run: |
           cd "$(mktemp -d)"
           printf '{"name":"public-npm-install-check","version":"1.0.0","private":true}\n' > package.json
           touch empty.npmrc empty-global.npmrc
-          npm install --userconfig="$PWD/empty.npmrc" --globalconfig="$PWD/empty-global.npmrc" \
-            --registry=https://registry.npmjs.org --save-exact --ignore-scripts "@fradelli/ui@$RELEASE_VERSION"
+          # npm takes a few minutes to serve a new version, so retry before failing.
+          for attempt in $(seq "$ATTEMPTS"); do
+            if npm install --userconfig="$PWD/empty.npmrc" --globalconfig="$PWD/empty-global.npmrc" \
+              --registry=https://registry.npmjs.org --prefer-online --save-exact --ignore-scripts \
+              "@fradelli/ui@$RELEASE_VERSION"; then
+              break
+            fi
+            if [ "$attempt" -eq "$ATTEMPTS" ]; then
+              echo "::error::npm did not serve @fradelli/ui@$RELEASE_VERSION after $ATTEMPTS attempts."
+              exit 1
+            fi
+            echo "npm does not serve $RELEASE_VERSION yet (attempt $attempt of $ATTEMPTS); retrying in $RETRY_SECONDS seconds."
+            sleep "$RETRY_SECONDS"
+          done
           node -e '
             const installed = require("./package-lock.json").packages["node_modules/@fradelli/ui"];
             if (installed?.version !== process.env.RELEASE_VERSION || !installed.integrity) {
