@@ -173,7 +173,7 @@ Admission checklist ([component admission](component-admission.md#required-check
 7. Maintainable under SemVer: yes, the API is the recipe API plus the required labels.
 8. No copy, navigation, authorization, or business rule: yes. Labels, page numbers, routes, and empty text stay in the consumer.
 
-There is no official typography, prose or Markdown recipe in the Base registry; rich-text styling stays in the consumer.
+There is no official typography, prose or Markdown recipe in the Base registry. [Prose](#prose) is the package's own; Markdown parsing stays in the consumer.
 
 ### Color swatch
 
@@ -204,6 +204,46 @@ Admission checklist ([component admission](component-admission.md#required-check
 6. Keyboard, focus, disabled, loading, error, and reduced-motion states are testable: it is noninteractive and has no motion; the zero total is its only edge state, covered by unit and Storybook tests.
 7. Maintainable under SemVer: yes. This additive API is a minor release.
 8. No copy, navigation, authorization, or business rule: yes. Labels, counts, colors, their order, and the empty text stay in the consumer.
+
+### Tooltip surface
+
+`TooltipContent` accepts `surface`: `solid` (default, the recipe look) or `glass`. Glass paints the popup and its arrow with the surface color at 50% and blurs the page behind by 4 px, with the glass border and shadow. The values are the `surface.glass.tooltipBackground` and `surface.glass.tooltipBlur` tokens; the Card glass, 80% with 12 px, looks solid over a card of the same color. Glass turns solid without `backdrop-filter` support, with `prefers-reduced-transparency: reduce`, with `:root[data-fd-transparency="reduce"]`, and in forced colors. Use it over the dark surfaces of the package; over light artwork, use `solid`, because the text loses contrast.
+
+### Lilac badge
+
+`Badge` has a `lilac` variant and `StatusBadge` a `lilac` tone, with the structure of the other tones: subtle background, border, and foreground text, from `color.category.lilac`. The name describes the color. The consumer decides what it means, for example a blocked item.
+
+### Info button
+
+`@fradelli/ui/info-button` is a composition of the package Button and Tooltip, not an upstream Mira component. It shows a help text after a title or a label. Its first consumer is the playbook roadmap viewer, which builds it by hand (`InfoTip` in `viewer/src/components/pieces.tsx`).
+
+- `aria-label` is required and names the button. `children` is the help text. `side`, `align`, and `surface` go to the tooltip; the other props go to the Button, which defaults to `variant="ghost"` and `size="icon-xs"`.
+- The text is always in the page as a hidden description linked by `aria-describedby`, so a screen reader announces it with the tooltip closed. Do not put an element with an `id` or an interactive element in it: the text renders twice, and a tooltip cannot receive focus.
+- The tooltip opens on hover, on keyboard focus, and on press, so the text is reachable by touch. Escape or a press outside closes it.
+- The text wraps, up to 20rem or the viewport width.
+
+### Prose
+
+`@fradelli/ui/prose` styles the plain HTML of a document: headings, paragraphs, lists, links, code, quotes, and rules. The Base Mira registry has no typography recipe. Its first consumer is the playbook roadmap viewer (`.prose-roadmap` in `viewer/src/styles.css`).
+
+- `Prose` renders a `div`, or its child element with `asChild`. `inline` renders a `span` that styles only links and code, for a sentence outside a document.
+- The styles are scoped to the component and use package tokens. An element with a `data-slot`, which every package component has, keeps its own style, so Table, Checkbox, or Button fit inside.
+- `data-check` on a list item removes its marker, for a checklist item that starts with a Checkbox.
+- The consumer renders the elements. The component does not parse Markdown, sanitize HTML, or add a dependency. Give a `pre` that can scroll `tabIndex={0}`, so the keyboard reaches it.
+- It has no state and no `"use client"`, so it renders on the server.
+
+### Admission of InfoButton and Prose
+
+The owner approved both on 2026-12-22 (DS-E02-T13) with one consumer; that approval is the recorded justification for item 5 of the [admission checklist](component-admission.md#required-checklist). The answers are the same for both:
+
+1. Visual function names: yes.
+2. No app DTO, schema, route, permission, or status in the props: yes.
+3. Works without Next.js or a consumer provider: yes. A TooltipProvider is optional.
+4. Product differences through composition, tokens, or `className`: yes, no product flag.
+5. Real use in both products: no. One consumer, approved by the owner as an exception.
+6. States are testable: focus, press, Escape, and reduced transparency for InfoButton, covered by unit and Storybook tests. Prose is noninteractive.
+7. Maintainable under SemVer: yes. Both are additive minor releases without a new dependency. To roll back, a consumer returns to the previous exact version.
+8. No copy, navigation, authorization, or business rule: yes. The label, the text, and the document stay in the consumer.
 
 ### Context menu
 

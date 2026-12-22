@@ -29,6 +29,10 @@ describe("shared visual foundation", () => {
     expect(css).toContain(
       "--fd-surface-glass-background: color-mix(in srgb, var(--fd-color-surface) 80%, transparent)",
     );
+    expect(css).toContain("--fd-surface-glass-tooltip-blur: 4px");
+    expect(css).toContain(
+      "--fd-surface-glass-tooltip-background: color-mix(in srgb, var(--fd-color-surface) 50%, transparent)",
+    );
     expect(css).not.toMatch(/\{(?:color|font)\./u);
     expect(css).not.toContain("[object Object]");
   });
@@ -43,5 +47,21 @@ describe("shared visual foundation", () => {
     expect(
       contrastRatio(resolveToken(documents, "color.mutedForeground") as string, "#2a2a2c"),
     ).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps text readable on the tooltip glass over the package surfaces", () => {
+    const channels = (hex: string) =>
+      hex.match(/[a-f\d]{2}/giu)!.map((part) => Number.parseInt(part, 16));
+    const surface = channels(resolveToken(documents, "color.surface") as string);
+    for (const path of ["color.background", "color.surfaceElevated", "color.surfaceInteractive"]) {
+      const behind = channels(resolveToken(documents, path) as string);
+      const composed = surface
+        .map((value, index) => Math.round((value + behind[index]!) / 2))
+        .map((value) => value.toString(16).padStart(2, "0"))
+        .join("");
+      expect(
+        contrastRatio(resolveToken(documents, "color.foreground") as string, `#${composed}`),
+      ).toBeGreaterThanOrEqual(7);
+    }
   });
 });

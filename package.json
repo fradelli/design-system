@@ -222,6 +222,14 @@
     "./distribution-bar": {
       "types": "./dist/components/distribution-bar/index.d.ts",
       "import": "./dist/components/distribution-bar/index.js"
+    },
+    "./info-button": {
+      "types": "./dist/components/info-button/index.d.ts",
+      "import": "./dist/components/info-button/index.js"
+    },
+    "./prose": {
+      "types": "./dist/components/prose/index.d.ts",
+      "import": "./dist/components/prose/index.js"
     }
   },
   "sideEffects": [

@@ -548,6 +548,157 @@
   }
 }
 
+/* Glass Tooltip: popup and arrow read one background, solid unless glass is supported and wanted. */
+@layer components {
+  .fd-tooltip-glass {
+    --fd-tooltip-background: var(--fd-color-surface-elevated);
+    background-color: var(--fd-tooltip-background);
+    box-shadow: 0 0 0 1px var(--fd-color-border);
+  }
+
+  .fd-tooltip-glass > [data-slot="tooltip-arrow"] {
+    background-color: var(--fd-tooltip-background);
+    fill: var(--fd-tooltip-background);
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @supports (background-color: color-mix(in srgb, black 50%, transparent)) {
+      .fd-tooltip-glass {
+        --fd-tooltip-background: var(--fd-surface-glass-tooltip-background);
+        box-shadow:
+          0 0 0 1px var(--fd-surface-glass-border),
+          var(--fd-surface-glass-shadow);
+        -webkit-backdrop-filter: blur(var(--fd-surface-glass-tooltip-blur));
+        backdrop-filter: blur(var(--fd-surface-glass-tooltip-blur));
+      }
+    }
+  }
+
+  :root[data-fd-transparency="reduce"] .fd-tooltip-glass {
+    --fd-tooltip-background: var(--fd-color-surface-elevated);
+    box-shadow: 0 0 0 1px var(--fd-color-border);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .fd-tooltip-glass {
+      --fd-tooltip-background: var(--fd-color-surface-elevated);
+      box-shadow: 0 0 0 1px var(--fd-color-border);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* Document typography. Elements of package components carry a data-slot and keep their own style. */
+@layer components {
+  .fd-prose {
+    overflow-wrap: anywhere;
+    font-size: var(--fd-text-body-size);
+    line-height: var(--fd-text-body-line-height);
+  }
+  .fd-prose :where(h1, h2, h3, h4):not([data-slot]) {
+    font-family: var(--font-heading, var(--font-figtree, var(--fd-font-family-sans)));
+    font-weight: var(--fd-font-weight-emphasis);
+  }
+  .fd-prose h1:not([data-slot]) {
+    margin: var(--fd-space-6) 0 var(--fd-space-3);
+    font-size: var(--fd-font-size-xl);
+    line-height: var(--fd-font-line-height-xl);
+  }
+  .fd-prose h2:not([data-slot]) {
+    margin: var(--fd-space-6) 0 var(--fd-space-2);
+    padding-top: var(--fd-space-4);
+    border-top: 1px solid var(--fd-color-border);
+    font-size: var(--fd-font-size-lg);
+    line-height: var(--fd-font-line-height-lg);
+  }
+  .fd-prose h3:not([data-slot]) {
+    margin: var(--fd-space-4) 0 var(--fd-space-2);
+    font-size: var(--fd-font-size-md);
+    line-height: var(--fd-font-line-height-md);
+  }
+  .fd-prose h4:not([data-slot]) {
+    margin: var(--fd-space-4) 0 var(--fd-space-1);
+    font-size: var(--fd-font-size-sm);
+    line-height: var(--fd-font-line-height-sm);
+  }
+  .fd-prose p:not([data-slot]) {
+    margin: var(--fd-space-3) 0;
+  }
+  .fd-prose :where(p, li):not([data-slot]) {
+    max-width: 60rem;
+  }
+  .fd-prose :where(ul, ol):not([data-slot]) {
+    margin: var(--fd-space-2) 0;
+    padding-left: var(--fd-space-6);
+  }
+  .fd-prose ul:not([data-slot]) {
+    list-style: disc;
+  }
+  .fd-prose ol:not([data-slot]) {
+    list-style: decimal;
+  }
+  .fd-prose li:not([data-slot]) {
+    margin: var(--fd-space-1) 0;
+  }
+  /* A checklist item shows its checkbox in the place of the marker. */
+  .fd-prose li[data-check] {
+    margin-left: calc(var(--fd-space-6) * -1);
+    list-style: none;
+  }
+  :is(.fd-prose, .fd-prose-inline) a:not([data-slot]) {
+    color: var(--fd-color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  :is(.fd-prose, .fd-prose-inline) code:not([data-slot]) {
+    padding: 0 var(--fd-space-1);
+    border-radius: var(--fd-radius-xs);
+    background: var(--fd-color-surface-interactive);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.875em;
+  }
+  .fd-prose pre:not([data-slot]) {
+    margin: var(--fd-space-3) 0;
+    padding: var(--fd-space-3);
+    overflow: auto;
+    border-radius: var(--fd-radius-md);
+    background: var(--fd-color-surface-interactive);
+    font-size: var(--fd-font-size-sm);
+    line-height: var(--fd-font-line-height-sm);
+  }
+  .fd-prose pre > code:not([data-slot]) {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+  .fd-prose blockquote:not([data-slot]) {
+    margin: var(--fd-space-3) 0;
+    padding: var(--fd-space-1) var(--fd-space-3);
+    border-left: 3px solid var(--fd-color-primary);
+    border-radius: 0 var(--fd-radius-md) var(--fd-radius-md) 0;
+    background: var(--fd-color-surface-interactive);
+  }
+  .fd-prose blockquote :where(p):not([data-slot]) {
+    margin: var(--fd-space-1) 0;
+  }
+  .fd-prose hr:not([data-slot]) {
+    margin: var(--fd-space-4) 0;
+    border: 0;
+    border-top: 1px solid var(--fd-color-border);
+  }
+  .fd-prose > :first-child:not([data-slot]) {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .fd-prose > :last-child:not([data-slot]) {
+    margin-bottom: 0;
+  }
+}
+
 [data-slot="navigation-item"],
 [data-fd-tone="neutral"] {
   --fd-button-fill: var(--fd-color-control-neutral-fill);

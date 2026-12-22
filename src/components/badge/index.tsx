@@ -16,6 +16,7 @@ const badgeVariants = cva(
         info: "border-status-info-border bg-status-info-subtle text-foreground",
         destructive:
           "border-status-destructive-border bg-status-destructive-subtle text-foreground",
+        lilac: "border-category-lilac-border bg-category-lilac-subtle text-foreground",
         outline: "border-border text-foreground",
         ghost: "border-transparent text-foreground hover:bg-surface-interactive",
         link: "border-transparent text-primary underline-offset-4 hover:underline",
