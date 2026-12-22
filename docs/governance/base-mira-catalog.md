@@ -221,6 +221,7 @@ Admission checklist ([component admission](component-admission.md#required-check
 - The text is always in the page as a hidden description linked by `aria-describedby`, so a screen reader announces it with the tooltip closed. Do not put an element with an `id` or an interactive element in it: the text renders twice, and a tooltip cannot receive focus.
 - The tooltip opens on hover, on keyboard focus, and on press, so the text is reachable by touch. Escape or a press outside closes it.
 - The text wraps, up to 20rem or the viewport width.
+- The tooltip is `solid` by default, like `TooltipContent`. Pass `surface="glass"` for the look of the roadmap viewer.
 
 ### Prose
 
@@ -230,6 +231,7 @@ Admission checklist ([component admission](component-admission.md#required-check
 - The styles are scoped to the component and use package tokens. An element with a `data-slot`, which every package component has, keeps its own style, so Table, Checkbox, or Button fit inside.
 - `data-check` on a list item removes its marker, for a checklist item that starts with a Checkbox.
 - The consumer renders the elements. The component does not parse Markdown, sanitize HTML, or add a dependency. Give a `pre` that can scroll `tabIndex={0}`, so the keyboard reaches it.
+- Behavior that depends on the page stays in the consumer, for example `scroll-margin-top` on headings under a sticky header.
 - It has no state and no `"use client"`, so it renders on the server.
 
 ### Admission of InfoButton and Prose

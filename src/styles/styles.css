@@ -691,6 +691,8 @@
   }
   .fd-prose > :first-child:not([data-slot]) {
     margin-top: 0;
+  }
+  .fd-prose > h2:first-child:not([data-slot]) {
     padding-top: 0;
     border-top: 0;
   }

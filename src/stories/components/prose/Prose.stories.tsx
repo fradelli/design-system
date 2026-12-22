@@ -1,8 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "../../../components/accordion/index.js";
 import { Button } from "../../../components/button/index.js";
 import { Checkbox } from "../../../components/checkbox/index.js";
+import { FieldError } from "../../../components/field/index.js";
 import { Prose } from "../../../components/prose/index.js";
 
 const meta = {
@@ -93,4 +100,72 @@ export const Inline: Story = {
       </Prose>
     </p>
   ),
+};
+
+/** A first block keeps its own padding and border; only the space above it goes away. */
+export const FirstBlock: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <Prose>
+        <pre tabIndex={0}>
+          <code>npm run ci</code>
+        </pre>
+      </Prose>
+      <Prose>
+        <blockquote>A quote that opens the document.</blockquote>
+      </Prose>
+      <Prose>
+        <hr />
+        <p>Text after a rule.</p>
+      </Prose>
+      <Prose>
+        <h2>A section that opens the document</h2>
+      </Prose>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const style = (selector: string) =>
+      getComputedStyle(canvasElement.querySelector<HTMLElement>(selector)!);
+    for (const selector of ["pre", "blockquote"]) {
+      await expect(style(selector).marginTop).toBe("0px");
+      await expect(style(selector).paddingTop).not.toBe("0px");
+      await expect(style(selector).paddingTop).toBe(style(selector).paddingBottom);
+    }
+    await expect(style("hr").borderTopWidth).toBe("1px");
+    await expect(style("h2").paddingTop).toBe("0px");
+    await expect(style("h2").borderTopWidth).toBe("0px");
+  },
+};
+
+/** Package components keep the spacing that they have outside a document. */
+export const PackageComponents: Story = {
+  render: () => {
+    const content = (
+      <>
+        <Accordion>
+          <AccordionItem>
+            <AccordionTrigger>Details</AccordionTrigger>
+            <AccordionContent>More text</AccordionContent>
+          </AccordionItem>
+        </Accordion>
+        <FieldError errors={[{ message: "Enter a name" }, { message: "Enter a date" }]} />
+      </>
+    );
+    return (
+      <div className="flex flex-col gap-6">
+        <div data-testid="outside">{content}</div>
+        <Prose data-testid="inside">{content}</Prose>
+      </div>
+    );
+  },
+  play: async ({ canvas }) => {
+    const height = (id: string, slot: string) =>
+      canvas.getByTestId(id).querySelector(`[data-slot="${slot}"]`)!.getBoundingClientRect().height;
+    await expect(height("inside", "accordion")).toBe(height("outside", "accordion"));
+    const margin = (id: string, slot: string) =>
+      getComputedStyle(canvas.getByTestId(id).querySelector(`[data-slot="${slot}"]`)!).margin;
+    for (const slot of ["field-error-list", "field-error-item"]) {
+      await expect(margin("inside", slot)).toBe(margin("outside", slot));
+    }
+  },
 };

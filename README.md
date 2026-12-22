@@ -126,7 +126,7 @@ import { RadioGroup } from "@fradelli/ui/radio-group";
 import { cn } from "@fradelli/ui/cn";
 ```
 
-Available subpaths are `alert`, `alert-dialog`, `badge`, `button`, `card`, `checkbox`, `cn`, `dialog`, `field`, `icons`, `input`, `label`, `loading-region`, `navigation-item`, `pending-button`, `popover`, `radio-group`, `separator`, `sheet`, `skeleton`, `status-badge`, and `switch`. The root entry point intentionally stays empty to keep client and server boundaries separate.
+Available subpaths are `accordion`, `alert`, `alert-dialog`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `card`, `checkbox`, `cn`, `collapsible`, `color-swatch`, `combobox`, `context-menu`, `dialog`, `distribution-bar`, `dropdown-menu`, `empty`, `field`, `icons`, `info-button`, `input`, `input-group`, `item`, `kbd`, `label`, `loading-region`, `lucide-icons`, `native-select`, `navigation-item`, `pagination`, `pending-button`, `popover`, `progress`, `prose`, `radio-group`, `select`, `separator`, `sheet`, `skeleton`, `spinner`, `status-badge`, `status-indicator`, `switch`, `table`, `tabs`, `textarea`, `toast`, `toggle`, `toggle-group`, and `tooltip`. The root entry point intentionally stays empty to keep client and server boundaries separate.
 
 `NavigationItem` provides a link with a minimum touch target, visible focus, and native active state through `aria-current`. It does not determine routes, positioning, breakpoints, or copy. The app composes its own navigation and preserves its URL parameters.
 
