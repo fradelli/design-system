@@ -177,7 +177,7 @@ There is no official typography, prose or Markdown recipe in the Base registry; 
 
 ### Color swatch
 
-`@fradelli/ui/color-swatch` is a custom fundamental visual primitive, not an upstream Mira component. It displays a 12 px square with the shared 4 px corner radius and palette tokens. Its first consumer is Kaizen's color menu. `color` accepts neutral, the eight categorical colors, and the five pastel colors. It is decorative beside a text label; standalone samples require `aria-label` or `aria-labelledby`. It is noninteractive and adds no dependencies. Applications own selection, persistence, and the meaning of each color. This additive API is a minor release.
+`@fradelli/ui/color-swatch` is a custom fundamental visual primitive, not an upstream Mira component. It displays a 12 px square with the shared 4 px corner radius and palette tokens. Its first consumer is Kaizen's color menu. `color` accepts neutral and the seventeen category colors of [ADR 0009](../decisions/0009-complete-category-palette.md). It is decorative beside a text label; standalone samples require `aria-label` or `aria-labelledby`. It is noninteractive and adds no dependencies. Applications own selection, persistence, and the meaning of each color. This additive API is a minor release.
 
 ### Distribution bar
 
@@ -187,7 +187,7 @@ Exception: the Base Mira registry has no recipe for a stacked bar, and its `char
 
 API and behavior:
 
-- `parts` lists `{ label, count, color }` in display order. `color` takes the ColorSwatch palette names (neutral, the eight categorical colors, and the five pastel colors), and both components read the tokens from the same internal map in `src/lib/palette.ts`.
+- `parts` lists `{ label, count, color }` in display order. `color` takes the ColorSwatch palette names (neutral and the seventeen category colors of [ADR 0009](../decisions/0009-complete-category-palette.md)), and both components read the tokens from the same internal map in `src/lib/palette.ts`.
 - Each segment is as wide as its share of the total. A part whose count is zero has no segment. Negative and non-finite counts count as zero.
 - The legend shows every part, zero included, as a ColorSwatch, the label, and the count in text. `legend={false}` hides it, for example on repeated rows that share one legend.
 - The bar has `role="img"` and an accessible name made of each nonzero part as `label: count`, so every count is readable without color even without the legend. `aria-label` replaces that name, for example to change the wording or the language.

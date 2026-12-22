@@ -13,13 +13,6 @@
   margin: 0;
 }
 
-.foundation-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: var(--fd-space-3);
-}
-
-.swatch,
 .sample {
   display: grid;
   gap: var(--fd-space-2);
@@ -30,10 +23,24 @@
   background: var(--fd-color-surface);
 }
 
-.swatch-color {
-  height: 64px;
-  border: 1px solid var(--swatch-border, var(--fd-color-border));
-  border-radius: var(--fd-radius-md);
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: var(--fd-space-3);
+}
+
+.shade-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--fd-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shade-color {
+  height: 48px;
+  border-radius: var(--fd-radius-sm);
   background: var(--swatch);
 }
 

@@ -28,6 +28,7 @@ describe("token contrast", () => {
     const category = (semantic.color as Record<string, unknown>).category as object;
     for (const name of Object.keys(category)) {
       assertContrast(`color.category.${name}.foreground`, `color.category.${name}.solid`, 4.5);
+      assertContrast("color.foreground", `color.category.${name}.subtle`, 4.5);
       assertContrast(`color.category.${name}.solid`, `color.category.${name}.subtle`, 4.5);
       assertContrast(`color.category.${name}.border`, "color.background", 3);
     }

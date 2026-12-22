@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CSSProperties, ReactNode } from "react";
+import { expect } from "storybook/test";
 
 import "./foundations.css";
 
@@ -20,30 +21,65 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const categories = ["yellow", "orange", "red", "pink", "purple", "blue", "cyan", "green"];
+const categories = [
+  "yellow",
+  "orange",
+  "red",
+  "pink",
+  "purple",
+  "blue",
+  "cyan",
+  "green",
+  "lilac",
+  "sage",
+  "peach",
+  "sky",
+  "rose",
+  "coral",
+  "lime",
+  "indigo",
+  "magenta",
+];
+const shades = ["100", "300", "solid", "600", "border", "subtle"];
 
 export const Colors: Story = {
   render: () => (
     <Page title="Colors">
-      <section className="foundation-grid" aria-label="Category colors">
+      <p className="fd-text-interface">
+        Every category has the same six shades. The name is --fd-color-category-NAME-SHADE.
+      </p>
+      <section className="palette-grid" aria-label="Category colors">
         {categories.map((name) => (
-          <article className="swatch" key={name}>
-            <div
-              className="swatch-color"
-              style={
-                {
-                  "--swatch": `var(--fd-color-category-${name}-solid)`,
-                  "--swatch-border": `var(--fd-color-category-${name}-border)`,
-                } as CSSProperties
-              }
-            />
-            <strong>Category {name}</strong>
-            <span className="token-name">--fd-color-category-{name}-solid</span>
+          <article className="sample" key={name}>
+            <h2 className="fd-text-label">{name}</h2>
+            <ul className="shade-row">
+              {shades.map((shade) => (
+                <li key={shade}>
+                  <div
+                    className="shade-color"
+                    data-token={`--fd-color-category-${name}-${shade}`}
+                    style={
+                      { "--swatch": `var(--fd-color-category-${name}-${shade})` } as CSSProperties
+                    }
+                  />
+                  <span className="token-name">{shade}</span>
+                </li>
+              ))}
+            </ul>
           </article>
         ))}
       </section>
     </Page>
   ),
+  play: async ({ canvasElement }) => {
+    const samples = [...canvasElement.querySelectorAll<HTMLElement>("[data-token]")];
+    await expect(samples).toHaveLength(categories.length * shades.length);
+    for (const sample of samples) {
+      const token = getComputedStyle(sample).getPropertyValue(sample.dataset.token!);
+      await expect(token, sample.dataset.token).not.toBe("");
+      await expect(getComputedStyle(sample).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    }
+  },
 };
 
 const typography = ["display", "section", "card", "body", "interface", "label"];
