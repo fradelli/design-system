@@ -178,9 +178,11 @@ export function FieldError({ className, children, errors, ...props }: FieldError
   const content =
     children ??
     (messages.length > 1 ? (
-      <ul className="ml-4 list-disc">
+      <ul data-slot="field-error-list" className="ml-4 list-disc">
         {messages.map((message) => (
-          <li key={message}>{message}</li>
+          <li key={message} data-slot="field-error-item">
+            {message}
+          </li>
         ))}
       </ul>
     ) : (

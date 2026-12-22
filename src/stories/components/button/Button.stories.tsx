@@ -1,6 +1,6 @@
 import { XIcon } from "@phosphor-icons/react/X";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { Button } from "../../../components/button/index.js";
 
 const meta = {
@@ -38,6 +38,25 @@ export const Variants: Story = {
       <Button disabled>Unavailable</Button>
     </div>
   ),
+};
+/** The focus ring is neutral, or has the color of the button. */
+export const FocusRing: Story = {
+  render: () => (
+    <div className="flex gap-3">
+      <Button variant="outline">Cancel</Button>
+      <Button variant="destructive">Remove</Button>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const expectRing = async (name: string, color: string) => {
+      await userEvent.tab();
+      const button = canvas.getByRole("button", { name });
+      await expect(button).toHaveFocus();
+      await waitFor(() => expect(getComputedStyle(button).borderTopColor).toBe(color));
+    };
+    await expectRing("Cancel", "rgb(244, 244, 245)");
+    await expectRing("Remove", "rgb(255, 102, 115)");
+  },
 };
 export const Sizes: Story = {
   render: () => (
