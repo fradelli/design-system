@@ -20,7 +20,7 @@
   --color-primary-foreground: var(--fd-color-primary-foreground);
   --color-brand: var(--fd-color-brand);
   --color-brand-foreground: var(--fd-color-brand-foreground);
-  --color-focus-ring: var(--fd-color-focus-ring);
+  --color-focus-ring: var(--fd-ring-color, var(--fd-color-focus-ring));
   --color-status-success: var(--fd-color-status-success-solid);
   --color-status-success-subtle: var(--fd-color-status-success-subtle);
   --color-status-success-foreground: var(--fd-color-status-success-foreground);
@@ -95,7 +95,7 @@
   }
 
   :focus-visible:not(.fd-focus-managed) {
-    outline: var(--fd-focus-width) solid var(--fd-focus-color);
+    outline: var(--fd-focus-width) solid var(--fd-ring-color, var(--fd-focus-color));
     outline-offset: var(--fd-focus-offset);
   }
 
@@ -112,6 +112,12 @@
 }
 
 @layer fradelli-ui.components {
+  /* The accordion clips overflow, so its trigger draws the focus outline inward. */
+  [data-slot="accordion-trigger"]:focus-visible {
+    outline-offset: calc(var(--fd-focus-width) * -1);
+    border-radius: calc(var(--fd-radius-md) - 1px);
+  }
+
   .fd-color-swatch {
     display: inline-block;
     width: var(--fd-space-3);

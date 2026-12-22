@@ -122,11 +122,11 @@
   --fd-color-muted-foreground: var(--fd-primitive-color-neutral-400);
   --fd-color-border: var(--fd-primitive-color-neutral-700);
   --fd-color-input: var(--fd-primitive-color-neutral-700);
-  --fd-color-primary: var(--fd-primitive-color-yellow-solid);
+  --fd-color-primary: var(--fd-primitive-color-neutral-50);
   --fd-color-primary-foreground: var(--fd-primitive-color-primary-foreground);
   --fd-color-brand: var(--fd-primitive-color-red-solid);
   --fd-color-brand-foreground: var(--fd-primitive-color-brand-foreground);
-  --fd-color-focus-ring: var(--fd-primitive-color-yellow-solid);
+  --fd-color-focus-ring: var(--fd-primitive-color-neutral-50);
   --fd-color-control-neutral-fill: var(--fd-primitive-color-graphite-400);
   --fd-color-control-neutral-border: var(--fd-primitive-color-graphite-600);
   --fd-color-control-neutral-hover: var(--fd-primitive-color-graphite-300);
@@ -237,7 +237,7 @@
   --fd-radius-full: var(--fd-primitive-radius-full);
   --fd-focus-width: var(--fd-primitive-focus-width);
   --fd-focus-offset: var(--fd-primitive-focus-offset);
-  --fd-focus-color: var(--fd-primitive-color-yellow-solid);
+  --fd-focus-color: var(--fd-primitive-color-neutral-50);
   --fd-motion-duration-fast: var(--fd-primitive-motion-duration-fast);
   --fd-motion-duration-normal: var(--fd-primitive-motion-duration-normal);
   --fd-motion-duration-slow: var(--fd-primitive-motion-duration-slow);

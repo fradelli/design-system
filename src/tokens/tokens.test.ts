@@ -31,6 +31,21 @@ describe("design tokens", () => {
     );
   });
 
+  it("uses the light neutral for primary and focus, not yellow", () => {
+    const neutral = resolveToken(documents, "primitive.color.neutral.50");
+    const yellow = resolveToken(documents, "primitive.color.yellow.solid");
+    for (const path of ["color.primary", "color.focusRing", "focus.color"]) {
+      expect(resolveToken(documents, path), path).toBe(neutral);
+      expect(resolveToken(documents, path), path).not.toBe(yellow);
+    }
+  });
+
+  it("lets a component set its focus ring color with a neutral fallback", () => {
+    const css = readFileSync("src/styles/styles.css", "utf8");
+    expect(css).toContain("--color-focus-ring: var(--fd-ring-color, var(--fd-color-focus-ring));");
+    expect(css).toContain("solid var(--fd-ring-color, var(--fd-focus-color));");
+  });
+
   it("keeps generated CSS synchronized", () => {
     const css = readFileSync("src/styles/tokens.generated.css", "utf8");
     expect(css).toContain("--fd-color-background");
