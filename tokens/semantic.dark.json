@@ -10,11 +10,11 @@
     "mutedForeground": { "$value": "{primitive.color.neutral.400}" },
     "border": { "$value": "{primitive.color.neutral.700}" },
     "input": { "$value": "{primitive.color.neutral.700}" },
-    "primary": { "$value": "{primitive.color.yellow.solid}" },
+    "primary": { "$value": "{primitive.color.neutral.50}" },
     "primaryForeground": { "$value": "{primitive.color.primaryForeground}" },
     "brand": { "$value": "{primitive.color.red.solid}" },
     "brandForeground": { "$value": "{primitive.color.brandForeground}" },
-    "focusRing": { "$value": "{primitive.color.yellow.solid}" },
+    "focusRing": { "$value": "{primitive.color.neutral.50}" },
     "control": {
       "neutral": {
         "fill": { "$value": "{primitive.color.graphite.400}" },
@@ -201,7 +201,7 @@
     },
     "color": {
       "$type": "color",
-      "$value": "{primitive.color.yellow.solid}"
+      "$value": "{primitive.color.neutral.50}"
     }
   },
   "motion": {

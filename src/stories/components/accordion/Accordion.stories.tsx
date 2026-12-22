@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import {
   Accordion,
   AccordionItem,
@@ -22,9 +22,20 @@ export const Keyboard: StoryObj<typeof meta> = {
   ),
   play: async ({ canvasElement }) => {
     const trigger = within(canvasElement).getByRole("button", { name: "Details" });
-    trigger.focus();
+    // The accordion clips overflow, so the keyboard focus outline must be drawn inward.
+    // The trigger transitions all properties, so wait for the final values.
+    const expectInwardOutline = () =>
+      waitFor(async () => {
+        const style = getComputedStyle(trigger);
+        await expect(style.outlineStyle).toBe("solid");
+        await expect(style.outlineOffset).toBe("-2px");
+      });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await expectInwardOutline();
     await userEvent.keyboard("{Enter}");
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expectInwardOutline();
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
   },
