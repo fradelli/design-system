@@ -8,6 +8,7 @@ const badgeVariantByTone = {
   success: "success",
   warning: "warning",
   destructive: "destructive",
+  lilac: "lilac",
 } as const;
 export type StatusBadgeTone = keyof typeof badgeVariantByTone;
 export type StatusBadgeIcon = ComponentType<{ "aria-hidden"?: boolean; className?: string }>;

@@ -21,6 +21,17 @@
           "unit": "px"
         }
       },
+      "tooltipBackground": {
+        "$type": "string",
+        "$value": "color-mix(in srgb, {color.surface} 50%, transparent)"
+      },
+      "tooltipBlur": {
+        "$type": "dimension",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      },
       "shadow": {
         "$type": "string",
         "$value": "0 8px 32px color-mix(in srgb, {color.background} 25%, transparent)"

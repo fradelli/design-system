@@ -12,7 +12,7 @@ type Story = StoryObj<typeof meta>;
 export const Tones: Story = {
   render: () => (
     <div className="flex flex-wrap items-center gap-3">
-      {(["neutral", "success", "warning", "info", "destructive"] as const).map((tone) => (
+      {(["neutral", "success", "warning", "info", "destructive", "lilac"] as const).map((tone) => (
         <StatusBadge key={tone} tone={tone} label={tone} />
       ))}
     </div>
