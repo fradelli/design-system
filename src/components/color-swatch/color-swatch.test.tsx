@@ -15,7 +15,7 @@ describe("ColorSwatch", () => {
     expect(html).toContain('role="img"');
     expect(html).toContain('aria-label="Sage"');
     expect(html).not.toContain("aria-hidden");
-    expect(html).toContain("var(--fd-primitive-color-sage-400)");
+    expect(html).toContain("var(--fd-color-category-sage-solid)");
   });
 
   it("defaults to the neutral palette sample", () => {

@@ -14,42 +14,66 @@
         "ink": { "$value": "#151515" }
       },
       "yellow": {
+        "100": { "$value": "{primitive.color.gold.100}" },
+        "300": { "$value": "{primitive.color.gold.300}" },
         "solid": { "$value": "#F2CF63" },
+        "600": { "$value": "{primitive.color.gold.600}" },
         "subtle": { "$value": "#312C20" },
         "border": { "$value": "#968140" }
       },
       "orange": {
+        "100": { "$value": "#FFDDC0" },
+        "300": { "$value": "#F3B883" },
         "solid": { "$value": "#F0A866" },
+        "600": { "$value": "#B47E4D" },
         "subtle": { "$value": "#312720" },
         "border": { "$value": "#946942" }
       },
       "red": {
+        "100": { "$value": "#F6B9B6" },
+        "300": { "$value": "#F08D8B" },
         "solid": { "$value": "#F07878" },
+        "600": { "$value": "#B45A5A" },
         "subtle": { "$value": "#312123" },
         "border": { "$value": "#944C4D" }
       },
       "pink": {
+        "100": { "$value": "#F4C6DB" },
+        "300": { "$value": "#E89CC1" },
         "solid": { "$value": "#E58AB7" },
+        "600": { "$value": "#AC6889" },
         "subtle": { "$value": "#2F232B" },
         "border": { "$value": "#8E5773" }
       },
       "purple": {
+        "100": { "$value": "#DBCEFA" },
+        "300": { "$value": "#C1AAF2" },
         "solid": { "$value": "#B79AF2" },
+        "600": { "$value": "#8974B6" },
         "subtle": { "$value": "#292533" },
         "border": { "$value": "#726196" }
       },
       "blue": {
+        "100": { "$value": "#BCD2F7" },
+        "300": { "$value": "#90B3F1" },
         "solid": { "$value": "#7DA7F2" },
+        "600": { "$value": "#5E7DB6" },
         "subtle": { "$value": "#222733" },
         "border": { "$value": "#4F6996" }
       },
       "cyan": {
+        "100": { "$value": "#BEE9ED" },
+        "300": { "$value": "#84D1D7" },
         "solid": { "$value": "#65C8D0" },
+        "600": { "$value": "#4C969C" },
         "subtle": { "$value": "#1F2B2E" },
         "border": { "$value": "#417C82" }
       },
       "green": {
+        "100": { "$value": "#C5E9D6" },
+        "300": { "$value": "#93D1B3" },
         "solid": { "$value": "#7BC8A4" },
+        "600": { "$value": "#5C967B" },
         "subtle": { "$value": "#212B28" },
         "border": { "$value": "#4E7C67" }
       },
@@ -73,34 +97,81 @@
         "100": { "$value": "#FBE9A9" }
       },
       "lilac": {
+        "100": { "$value": "#E6DAFF" },
+        "300": { "$value": "#C8B7ED" },
+        "solid": { "$value": "{primitive.color.lilac.400}" },
         "400": { "$value": "#BCA7E8" },
         "600": { "$value": "#8D7DAE" },
-        "300": { "$value": "#C8B7ED" },
-        "100": { "$value": "#E6DAFF" }
+        "subtle": { "$value": "#2A2731" },
+        "border": { "$value": "#766991" }
       },
       "sage": {
+        "100": { "$value": "#DCF4E5" },
+        "300": { "$value": "#B6DDC6" },
+        "solid": { "$value": "{primitive.color.sage.400}" },
         "400": { "$value": "#A8D5BA" },
         "600": { "$value": "#7EA08C" },
-        "300": { "$value": "#B6DDC6" },
-        "100": { "$value": "#DCF4E5" }
+        "subtle": { "$value": "#272D2B" },
+        "border": { "$value": "#6A8575" }
       },
       "peach": {
+        "100": { "$value": "#FBE3D2" },
+        "300": { "$value": "#EAC6AD" },
+        "solid": { "$value": "{primitive.color.peach.400}" },
         "400": { "$value": "#E5BA9C" },
         "600": { "$value": "#AC8C75" },
-        "300": { "$value": "#EAC6AD" },
-        "100": { "$value": "#FBE3D2" }
+        "subtle": { "$value": "#2F2A27" },
+        "border": { "$value": "#8F7563" }
       },
       "sky": {
+        "100": { "$value": "#DEEBFF" },
+        "300": { "$value": "#B8CFED" },
+        "solid": { "$value": "{primitive.color.sky.400}" },
         "400": { "$value": "#A9C5E8" },
         "600": { "$value": "#7F94AE" },
-        "300": { "$value": "#B8CFED" },
-        "100": { "$value": "#DEEBFF" }
+        "subtle": { "$value": "#272B31" },
+        "border": { "$value": "#6B7C91" }
       },
       "rose": {
+        "100": { "$value": "#FFDBDE" },
+        "300": { "$value": "#EDB1B6" },
+        "solid": { "$value": "{primitive.color.rose.400}" },
         "400": { "$value": "#E8A0A6" },
         "600": { "$value": "#AE787D" },
-        "300": { "$value": "#EDB1B6" },
-        "100": { "$value": "#FFDBDE" }
+        "subtle": { "$value": "#302629" },
+        "border": { "$value": "#916569" }
+      },
+      "coral": {
+        "100": { "$value": "#F2C6B6" },
+        "300": { "$value": "#F1A084" },
+        "solid": { "$value": "#F08D6A" },
+        "600": { "$value": "#B46A50" },
+        "subtle": { "$value": "#312421" },
+        "border": { "$value": "#965A45" }
+      },
+      "lime": {
+        "100": { "$value": "#E5F2C9" },
+        "300": { "$value": "#C5DC8F" },
+        "solid": { "$value": "#B6D16E" },
+        "600": { "$value": "#899D53" },
+        "subtle": { "$value": "#292D21" },
+        "border": { "$value": "#728347" }
+      },
+      "indigo": {
+        "100": { "$value": "#B5BBE1" },
+        "300": { "$value": "#959EE5" },
+        "solid": { "$value": "#868FE7" },
+        "600": { "$value": "#656BAD" },
+        "subtle": { "$value": "#232431" },
+        "border": { "$value": "#555B90" }
+      },
+      "magenta": {
+        "100": { "$value": "#E5C5E6" },
+        "300": { "$value": "#DB9FDE" },
+        "solid": { "$value": "#D58CDA" },
+        "600": { "$value": "#A069A3" },
+        "subtle": { "$value": "#2D242F" },
+        "border": { "$value": "#855989" }
       }
     },
     "font": {

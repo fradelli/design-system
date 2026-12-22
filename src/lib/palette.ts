@@ -9,11 +9,15 @@ export const paletteColors = {
   orange: "var(--fd-color-category-orange-solid)",
   red: "var(--fd-color-category-red-solid)",
   pink: "var(--fd-color-category-pink-solid)",
-  lilac: "var(--fd-primitive-color-lilac-400)",
-  sage: "var(--fd-primitive-color-sage-400)",
-  peach: "var(--fd-primitive-color-peach-400)",
-  sky: "var(--fd-primitive-color-sky-400)",
-  rose: "var(--fd-primitive-color-rose-400)",
+  lilac: "var(--fd-color-category-lilac-solid)",
+  sage: "var(--fd-color-category-sage-solid)",
+  peach: "var(--fd-color-category-peach-solid)",
+  sky: "var(--fd-color-category-sky-solid)",
+  rose: "var(--fd-color-category-rose-solid)",
+  coral: "var(--fd-color-category-coral-solid)",
+  lime: "var(--fd-color-category-lime-solid)",
+  indigo: "var(--fd-color-category-indigo-solid)",
+  magenta: "var(--fd-color-category-magenta-solid)",
 } as const;
 
 export type PaletteColor = keyof typeof paletteColors;
