@@ -61,5 +61,14 @@ export const Default: Story = {
     const table = within(canvasElement).getByRole("table", { name: "Work items by area" });
     await expect(table).toBeVisible();
     await expect(within(table).getAllByRole("row")).toHaveLength(5);
+    // The Mira recipe relies on a global border color that the package does not set.
+    const divided = table.querySelectorAll("thead tr, tbody tr:not(:last-child), tfoot");
+    await expect(divided).toHaveLength(4);
+    for (const element of divided) {
+      const { borderTopColor, borderBottomColor, borderTopWidth } = getComputedStyle(element);
+      await expect(borderTopWidth === "0px" ? borderBottomColor : borderTopColor).toBe(
+        "rgb(43, 43, 48)",
+      );
+    }
   },
 };

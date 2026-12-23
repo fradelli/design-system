@@ -40,3 +40,24 @@ export const Keyboard: StoryObj<typeof meta> = {
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
   },
 };
+
+export const Dividers: StoryObj<typeof meta> = {
+  render: () => (
+    <Accordion>
+      {["First", "Second"].map((name) => (
+        <AccordionItem key={name} value={name}>
+          <AccordionTrigger>{name}</AccordionTrigger>
+          <AccordionContent>Additional information.</AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  ),
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector('[data-slot="accordion"]')!;
+    const [first, last] = Array.from(root.querySelectorAll('[data-slot="accordion-item"]'));
+    await expect(getComputedStyle(root).borderTopColor).toBe("rgb(43, 43, 48)");
+    await expect(getComputedStyle(first!).borderBottomWidth).toBe("1px");
+    await expect(getComputedStyle(first!).borderBottomColor).toBe("rgb(43, 43, 48)");
+    await expect(getComputedStyle(last!).borderBottomWidth).toBe("0px");
+  },
+};
