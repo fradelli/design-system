@@ -2,6 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
 import { cn } from "../../lib/cn.js";
+import { skeletonFill } from "../../lib/skeleton.js";
 import { Slot } from "../../lib/slot.js";
 
 const badgeVariants = cva(
@@ -33,6 +34,29 @@ export function Badge({ className, variant, asChild, ...props }: BadgeProps) {
   const Component = asChild ? Slot : "span";
   return (
     <Component data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props} />
+  );
+}
+
+export type BadgeSkeletonProps = ComponentProps<"span">;
+
+/** Stands in for a Badge or StatusBadge. Pass a known label as `children` to match its width. */
+export function BadgeSkeleton({ className, children, ...props }: BadgeSkeletonProps) {
+  return (
+    <span
+      data-slot="badge-skeleton"
+      className={cn(
+        badgeVariants(),
+        skeletonFill,
+        "text-transparent *:invisible",
+        !children && "w-16",
+        className,
+      )}
+      {...props}
+      aria-hidden="true"
+      inert
+    >
+      {children ?? "\u00a0"}
+    </span>
   );
 }
 

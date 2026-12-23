@@ -146,6 +146,8 @@ const expectedFiles = [
   "dist/lib/menu-styles.js",
   "dist/lib/palette.d.ts",
   "dist/lib/palette.js",
+  "dist/lib/skeleton.d.ts",
+  "dist/lib/skeleton.js",
   "dist/lib/slot.d.ts",
   "dist/lib/slot.js",
   "dist/styles.css",

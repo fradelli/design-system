@@ -7,6 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn.js";
 
 import { Separator } from "../separator/index.js";
+import { TextSkeleton } from "../skeleton/index.js";
 
 function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -40,7 +41,8 @@ const itemVariants = cva(
       variant: {
         default: "border-transparent",
         outline: "border-border",
-        muted: "border-transparent bg-surface-interactive/50",
+        muted:
+          "border-transparent bg-surface-interactive/50 [--fd-skeleton-fill:var(--fd-color-border)]",
       },
       size: {
         default: "gap-2.5 px-3 py-2.5",
@@ -176,8 +178,34 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
+type ItemSkeletonProps = React.ComponentProps<"div"> & VariantProps<typeof itemVariants>;
+
+/**
+ * An Item whose whole content is loading. Shows a title and a description unless it receives
+ * `children`, such as an ItemMedia and an ItemContent with skeletons.
+ */
+function ItemSkeleton({ children, ...props }: ItemSkeletonProps) {
+  return (
+    <Item {...props} aria-hidden="true" inert>
+      {children ?? (
+        <ItemContent>
+          <ItemTitle>
+            <TextSkeleton />
+          </ItemTitle>
+          <ItemDescription>
+            <TextSkeleton className="w-[20em]" />
+          </ItemDescription>
+        </ItemContent>
+      )}
+    </Item>
+  );
+}
+
+export type { ItemSkeletonProps };
+
 export {
   Item,
+  ItemSkeleton,
   ItemMedia,
   ItemContent,
   ItemActions,

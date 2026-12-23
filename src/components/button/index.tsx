@@ -2,6 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
 import { cn } from "../../lib/cn.js";
+import { skeletonFill } from "../../lib/skeleton.js";
 import { Slot } from "../../lib/slot.js";
 
 const buttonVariants = cva(
@@ -55,6 +56,30 @@ export function Button({ className, variant, size, tone, asChild, ...props }: Bu
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     />
+  );
+}
+
+export type ButtonSkeletonProps = ComponentProps<"span"> &
+  Pick<VariantProps<typeof buttonVariants>, "size">;
+
+/** Stands in for a Button. Pass the known label as `children` to match its exact width. */
+export function ButtonSkeleton({ className, size, children, ...props }: ButtonSkeletonProps) {
+  return (
+    <span
+      data-slot="button-skeleton"
+      className={cn(
+        buttonVariants({ size }),
+        skeletonFill,
+        "text-transparent *:invisible",
+        !children && !size?.startsWith("icon") && "w-20",
+        className,
+      )}
+      {...props}
+      aria-hidden="true"
+      inert
+    >
+      {children ?? "\u00a0"}
+    </span>
   );
 }
 
