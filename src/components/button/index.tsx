@@ -78,7 +78,7 @@ export function ButtonSkeleton({ className, size, children, ...props }: ButtonSk
       aria-hidden="true"
       inert
     >
-      {children ?? "\u00a0"}
+      {children || "\u00a0"}
     </span>
   );
 }

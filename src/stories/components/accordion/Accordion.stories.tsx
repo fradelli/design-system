@@ -6,6 +6,7 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "../../../components/accordion/index.js";
+import { Skeleton } from "../../../components/skeleton/index.js";
 
 const meta = { title: "Components/Accordion", component: Accordion } satisfies Meta<
   typeof Accordion
@@ -51,7 +52,10 @@ export const Dividers: StoryObj<typeof meta> = {
           className={name === "Custom" ? "border-primary" : undefined}
         >
           <AccordionTrigger>{name}</AccordionTrigger>
-          <AccordionContent>Additional information.</AccordionContent>
+          <AccordionContent>
+            Additional information.
+            <Skeleton className="h-4" />
+          </AccordionContent>
         </AccordionItem>
       ))}
     </Accordion>
@@ -75,6 +79,9 @@ export const Dividers: StoryObj<typeof meta> = {
     await expect(getComputedStyle(first!).backgroundColor).toBe(closed);
     await userEvent.click(within(canvasElement).getByRole("button", { name: "First" }));
     await expect(getComputedStyle(first!).backgroundColor).not.toBe(closed);
+    // On that background a skeleton uses the border color, as in a muted Item.
+    const skeleton = first!.querySelector('[data-slot="skeleton"]')!;
+    await expect(getComputedStyle(skeleton).backgroundColor).toBe("rgb(43, 43, 48)");
     await expect(getComputedStyle(last!).backgroundColor).toBe(closed);
   },
 };

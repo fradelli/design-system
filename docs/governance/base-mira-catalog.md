@@ -80,9 +80,9 @@ The local Select candidate has source, an explicit export, packed modules and a 
 
 The Mira registry has one generic `skeleton` recipe. The package keeps it and adds `TextSkeleton` and one skeleton for each component that shows loaded content: Button, Badge, Avatar, Card, Item, Input, and Table rows. They are custom, reuse the recipe of their component, and add no dependency. The consumer is Kaizen, for its loading screens.
 
-Components with fixed content, components that open on demand, and controls get no skeleton. Tabs, Breadcrumb, Prose, and Field render for real, with skeletons only in place of the missing content.
+Components with fixed content and components that open on demand get no skeleton. Other controls, such as Select, Textarea, Checkbox, and Switch, get none until a consumer needs one. Tabs, Breadcrumb, Prose, and Field render for real, with skeletons only in place of the missing content.
 
-One color differs from the recipe: inside `Item` with `variant="muted"`, skeletons use `border` instead of `surface-interactive`, because the item background is the same color at 50% and hid them. The Item recipe sets it through `--fd-skeleton-fill`.
+One color differs from the recipe: inside `Item` with `variant="muted"` and inside an open Accordion item, skeletons use `border` instead of `surface-interactive`, because the background is the same color at 50% and hid them. Both recipes set it through `--fd-skeleton-fill`.
 
 ### Form and selection recipes
 
