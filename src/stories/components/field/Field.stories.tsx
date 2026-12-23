@@ -80,20 +80,32 @@ export const Orientations: Story = {
 
 export const ChoiceCard: Story = {
   render: () => (
-    <FieldLabel htmlFor="field-choice" className="max-w-sm">
-      <Field orientation="horizontal">
-        <Checkbox id="field-choice" />
-        <FieldContent>
-          <FieldTitle>Weekly summary</FieldTitle>
-          <FieldDescription>Receive one message every Monday.</FieldDescription>
-        </FieldContent>
-      </Field>
-    </FieldLabel>
+    <div className="grid max-w-sm gap-4">
+      <FieldLabel htmlFor="field-choice">
+        <Field orientation="horizontal">
+          <Checkbox id="field-choice" />
+          <FieldContent>
+            <FieldTitle>Weekly summary</FieldTitle>
+            <FieldDescription>Receive one message every Monday.</FieldDescription>
+          </FieldContent>
+        </Field>
+      </FieldLabel>
+      <FieldLabel htmlFor="field-choice-custom" className="border-primary">
+        <Field orientation="horizontal">
+          <Checkbox id="field-choice-custom" />
+          <FieldTitle>Custom border color</FieldTitle>
+        </Field>
+      </FieldLabel>
+    </div>
   ),
   play: async ({ canvasElement }) => {
-    const label = canvasElement.querySelector('[data-slot="field-label"]')!;
+    const [label, custom] = Array.from(
+      canvasElement.querySelectorAll('[data-slot="field-label"]'),
+    ) as [Element, Element];
     await expect(getComputedStyle(label).borderTopWidth).toBe("1px");
     await expect(getComputedStyle(label).borderTopColor).toBe("rgb(43, 43, 48)");
+    // A color set by the consumer replaces the default one.
+    await expect(getComputedStyle(custom).borderTopColor).not.toBe("rgb(43, 43, 48)");
     // Keyboard focus still replaces the resting color.
     await userEvent.tab();
     await expect(getComputedStyle(label).borderTopColor).not.toBe("rgb(43, 43, 48)");

@@ -25,7 +25,7 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
       data-slot="accordion-item"
       className={(state) =>
         cn(
-          "data-open:bg-surface-interactive/50 not-last:border-b not-last:border-border",
+          "data-open:bg-surface-interactive/50 not-last:border-b border-border",
           typeof className === "function" ? className(state) : className,
         )
       }
@@ -50,10 +50,12 @@ function AccordionTrigger({ className, children, ...props }: AccordionPrimitive.
         {children}
         <ChevronDownIcon
           aria-hidden="true"
+          data-slot="accordion-trigger-icon"
           className=" pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden"
         />
         <ChevronUpIcon
           aria-hidden="true"
+          data-slot="accordion-trigger-icon"
           className=" pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline"
         />
       </AccordionPrimitive.Trigger>
