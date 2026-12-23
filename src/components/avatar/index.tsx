@@ -38,7 +38,7 @@ type AvatarSkeletonProps = Omit<React.ComponentProps<"span">, "children"> &
 function AvatarSkeleton({ className, size = "default", ...props }: AvatarSkeletonProps) {
   return (
     <span
-      data-slot="avatar-skeleton"
+      data-slot="avatar"
       data-size={size}
       className={cn(avatarStyles, skeletonFill, className)}
       {...props}
@@ -102,7 +102,7 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="avatar-group"
       className={cn(
-        "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background *:data-[slot=avatar-skeleton]:ring-2 *:data-[slot=avatar-skeleton]:ring-background",
+        "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
         className,
       )}
       {...props}

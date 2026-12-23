@@ -31,7 +31,6 @@ export const LoadingAndLoaded: Story = {
           <Pair
             key={`${variant}-${size}`}
             name={`${variant} / ${size}`}
-            sameWidth
             loading={<ItemSkeleton variant={variant} size={size} />}
             loaded={
               <Item variant={variant} size={size}>
@@ -46,7 +45,6 @@ export const LoadingAndLoaded: Story = {
       )}
       <Pair
         name="own content"
-        sameWidth
         loading={
           <ItemSkeleton variant="outline">
             <ItemMedia>

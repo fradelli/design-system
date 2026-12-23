@@ -100,7 +100,7 @@ export function CardFooter({ className, ...props }: ComponentProps<"div">) {
  */
 export function CardSkeleton({ children, ...props }: CardProps) {
   return (
-    <Card data-slot="card-skeleton" {...props} aria-hidden="true" inert>
+    <Card {...props} aria-hidden="true" inert>
       {children ?? (
         <CardHeader>
           <CardTitle>

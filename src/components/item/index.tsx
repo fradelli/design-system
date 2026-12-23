@@ -178,13 +178,14 @@ function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-type ItemSkeletonProps = React.ComponentProps<"div"> & VariantProps<typeof itemVariants>;
-
 /**
  * An Item whose whole content is loading. Shows a title and a description unless it receives
  * `children`, such as an ItemMedia and an ItemContent with skeletons.
  */
-function ItemSkeleton({ children, ...props }: ItemSkeletonProps) {
+function ItemSkeleton({
+  children,
+  ...props
+}: React.ComponentProps<"div"> & VariantProps<typeof itemVariants>) {
   return (
     <Item {...props} aria-hidden="true" inert>
       {children ?? (
@@ -200,8 +201,6 @@ function ItemSkeleton({ children, ...props }: ItemSkeletonProps) {
     </Item>
   );
 }
-
-export type { ItemSkeletonProps };
 
 export {
   Item,

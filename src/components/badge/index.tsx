@@ -55,7 +55,7 @@ export function BadgeSkeleton({ className, children, ...props }: BadgeSkeletonPr
       aria-hidden="true"
       inert
     >
-      {children ?? "\u00a0"}
+      {children || "\u00a0"}
     </span>
   );
 }

@@ -17,13 +17,11 @@ export const LoadingAndLoaded: Story = {
     <Comparison>
       <Pair
         name="input"
-        sameWidth
         loading={<InputSkeleton />}
         loaded={<Input aria-label="Plan name" defaultValue="Strength at home" />}
       />
       <Pair
         name="in a field"
-        sameWidth
         loading={
           <Field>
             <FieldLabel>Loading plan name</FieldLabel>

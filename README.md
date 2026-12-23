@@ -160,10 +160,10 @@ import { TextSkeleton } from "@fradelli/ui/skeleton";
 </section>;
 ```
 
-- Sizes come from the component recipe. Pass the same `size`, `variant`, or `surface` as the loaded component; do not type a height.
+- Sizes come from the component recipe. Pass the same size and layout props as the loaded component, when the skeleton accepts them; do not type a height.
 - `TextSkeleton` is as tall as a line of the text style it inherits, or of the `fd-text-*` class it receives. `lines` sets the number of lines and `className` the width.
 - `ButtonSkeleton` and `BadgeSkeleton` take a known label as `children`, hide it, and match its exact width.
-- `CardSkeleton`, `ItemSkeleton`, and `TableRowSkeleton` draw default content, or the skeletons passed as `children`. Everything inside them is hidden from assistive technology and cannot receive focus. To keep a title or a header readable, put skeletons inside the real component instead.
+- `CardSkeleton` and `ItemSkeleton` draw default content, or the skeletons passed as `children`. `TableRowSkeleton` takes one `TableCell` with a skeleton for each column. Everything inside them is hidden from assistive technology and cannot receive focus. To keep a title or a header readable, put skeletons inside the real component instead.
 - Skeletons are silent. The region around them announces the loading once, as above.
 
 ### Icons

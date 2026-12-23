@@ -29,7 +29,6 @@ export const LoadingAndLoaded: Story = {
           <Pair
             key={`${size}-${surface}`}
             name={`${size} / ${surface}`}
-            sameWidth
             loading={<CardSkeleton size={size} surface={surface} />}
             loaded={
               <Card size={size} surface={surface}>
@@ -44,7 +43,6 @@ export const LoadingAndLoaded: Story = {
       )}
       <Pair
         name="own content"
-        sameWidth
         loading={
           <CardSkeleton>
             <CardTitle>

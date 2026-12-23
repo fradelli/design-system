@@ -25,7 +25,7 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
       data-slot="accordion-item"
       className={(state) =>
         cn(
-          "data-open:bg-surface-interactive/50 not-last:border-b border-border",
+          "data-open:bg-surface-interactive/50 data-open:[--fd-skeleton-fill:var(--fd-color-border)] not-last:border-b border-border",
           typeof className === "function" ? className(state) : className,
         )
       }

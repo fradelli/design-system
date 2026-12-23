@@ -11,6 +11,7 @@ import {
   TableRow,
   TableRowSkeleton,
 } from "../../../components/table/index.js";
+import { Comparison, expectSameSize, Pair } from "./comparison.js";
 
 const header = (
   <TableHeader>
@@ -20,7 +21,6 @@ const header = (
     </TableRow>
   </TableHeader>
 );
-import { Comparison, expectSameSize, Pair } from "./comparison.js";
 
 const meta = {
   title: "Components/Skeletons/TableRow",
@@ -35,13 +35,26 @@ export const LoadingAndLoaded: Story = {
     <Comparison>
       <Pair
         name="text rows"
-        sameWidth
         loading={
           <Table>
             {header}
             <TableBody>
-              <TableRowSkeleton columns={2} />
-              <TableRowSkeleton columns={2} />
+              <TableRowSkeleton>
+                <TableCell>
+                  <TextSkeleton className="w-[6em]" />
+                </TableCell>
+                <TableCell>
+                  <TextSkeleton className="w-[6em]" />
+                </TableCell>
+              </TableRowSkeleton>
+              <TableRowSkeleton>
+                <TableCell>
+                  <TextSkeleton className="w-[6em]" />
+                </TableCell>
+                <TableCell>
+                  <TextSkeleton className="w-[6em]" />
+                </TableCell>
+              </TableRowSkeleton>
             </TableBody>
           </Table>
         }
@@ -63,7 +76,6 @@ export const LoadingAndLoaded: Story = {
       />
       <Pair
         name="own cells"
-        sameWidth
         loading={
           <Table>
             {header}

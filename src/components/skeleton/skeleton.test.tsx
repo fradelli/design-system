@@ -11,7 +11,7 @@ import { ButtonSkeleton } from "../button/index.js";
 import { CardSkeleton } from "../card/index.js";
 import { InputSkeleton } from "../input/index.js";
 import { ItemSkeleton } from "../item/index.js";
-import { Table, TableBody, TableRowSkeleton } from "../table/index.js";
+import { Table, TableBody, TableCell, TableRowSkeleton } from "../table/index.js";
 import { Skeleton, TextSkeleton } from "./index.js";
 
 afterEach(cleanup);
@@ -67,14 +67,32 @@ describe("component skeletons", () => {
     const { container } = render(
       <Table>
         <TableBody>
-          <TableRowSkeleton columns={3} />
+          <TableRowSkeleton>
+            <TableCell>
+              <TextSkeleton />
+            </TableCell>
+          </TableRowSkeleton>
         </TableBody>
       </Table>,
     );
     const row = container.querySelector("tr");
     expect(row).toHaveAttribute("aria-hidden", "true");
     expect(row).toHaveAttribute("inert");
-    expect(row?.querySelectorAll("td")).toHaveLength(3);
+    expect(row?.querySelectorAll("td")).toHaveLength(1);
+  });
+
+  it.each(["", false, null])("keeps the default size for the empty label %j", (label) => {
+    const { container } = render(
+      <>
+        <ButtonSkeleton>{label}</ButtonSkeleton>
+        <BadgeSkeleton>{label}</BadgeSkeleton>
+      </>,
+    );
+    const [button, badge] = Array.from(container.children);
+    expect(button).toHaveClass("w-20");
+    expect(badge).toHaveClass("w-16");
+    expect(button?.textContent).toBe("\u00a0");
+    expect(badge?.textContent).toBe("\u00a0");
   });
 
   it("draws one line per text line", () => {
