@@ -1,5 +1,6 @@
 import { expect, userEvent, within, waitFor } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Input } from "../../../components/input/index.js";
 import { Switch } from "../../../components/switch/index.js";
 import { useState } from "react";
 
@@ -40,4 +41,25 @@ Interactive.play = async ({ canvasElement }) => {
   await userEvent.click(control);
   await expect(control).toHaveAttribute("aria-checked", "true");
   await waitFor(() => expect(getComputedStyle(control).backgroundColor).not.toBe(off));
+};
+
+export const Invalid: Story = {
+  render: () => (
+    <div className="flex items-center gap-6">
+      <Switch aria-label="Invalid off" aria-invalid="true" />
+      <Switch defaultChecked aria-label="Invalid on" aria-invalid="true" />
+      <Input aria-label="Invalid input" aria-invalid="true" className="max-w-40" />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = getComputedStyle(canvas.getByRole("textbox"));
+    // The error looks the same as in the other controls, and not like the text color.
+    for (const control of canvas.getAllByRole("switch")) {
+      const style = getComputedStyle(control);
+      await expect(style.borderTopColor).toBe(input.borderTopColor);
+      await expect(style.boxShadow).toBe(input.boxShadow);
+      await expect(style.boxShadow).not.toContain(style.color);
+    }
+  },
 };
