@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.10.0
+
+### Minor Changes
+
+- b1b5ed1: Give every category color the same six shades (`100`, `300`, `solid`, `600`, `border`, `subtle`) and add coral, lime, indigo, and magenta. The five pastels gain `--fd-color-category-*` tokens and Tailwind theme names, and `ColorSwatch` and `DistributionBar` accept the four new names. No existing value or token name changes.
+- 9afc8ee: Add a loading skeleton to each component that shows loaded content, exported from the same subpath: `ButtonSkeleton`, `BadgeSkeleton`, `AvatarSkeleton`, `CardSkeleton`, `ItemSkeleton`, `InputSkeleton`, and `TableRowSkeleton`. Add `TextSkeleton` to `@fradelli/ui/skeleton`. Each one takes its size from the recipe of its component, so a loading screen needs no typed height. Inside a muted `Item` or an open `Accordion` item, skeletons use the `border` color to stay visible. Existing components keep their API and appearance.
+- 3f2054a: Use the light neutral for `primary` and the focus ring instead of yellow. This is a documented breaking change in `0.x`: the value of three public tokens changes, and no name does. Also let a component set its focus ring color through `--fd-ring-color`. The default `Button` and other `primary` fills change from yellow to the light neutral. The Accordion trigger now draws its focus outline inward, so the Accordion no longer clips it.
+
+  - `--fd-color-primary`, `--fd-color-focus-ring`, and `--fd-focus-color` change from `#F2CF63` to `#F4F4F5`.
+  - Everything that reads them changes with them: default buttons, links, checked controls, progress, and focus rings.
+
+  Migration: no code change is needed to adopt the neutral. Check each place where the application reads one of these tokens to show a selection or a highlight, and choose a category color there if it needs one. To keep the yellow, set the tokens after importing the package styles:
+
+  ```css
+  :root {
+    --fd-color-primary: var(--fd-color-category-yellow-solid);
+    --fd-color-focus-ring: var(--fd-color-category-yellow-solid);
+    --fd-focus-color: var(--fd-color-category-yellow-solid);
+  }
+  ```
+
+- da7ece1: Add `InfoButton` and `Prose`, a `lilac` variant of `Badge` and tone of `StatusBadge`, and a `surface` option on `TooltipContent`. `surface="glass"` shows the page behind the tooltip and turns solid when the system or `data-fd-transparency="reduce"` asks for less transparency. The default tooltip stays solid.
+
+### Patch Changes
+
+- a49503f: Draw the lines of `Table`, `Accordion`, and `ButtonGroupText` in the `border` color. They used the text color, so they looked almost white. A border color set through `className` still wins.
+- 6721aed: Draw the border of a `FieldLabel` that wraps a `Field` in the `border` color instead of the text color. In `Accordion`, give the open item its soft gray background and draw the chevrons at 16px in the muted color, as the recipe asks. The chevrons were 24px, so a closed item is now a few pixels shorter.
+- e1bf41b: Draw the invalid state of `Switch` in the `status-destructive` color, as in the other controls. It used the text color, so it looked like keyboard focus.
+
 ## 0.9.0
 
 ### Minor Changes
