@@ -59,5 +59,11 @@ export const Dividers: StoryObj<typeof meta> = {
     await expect(getComputedStyle(first!).borderBottomWidth).toBe("1px");
     await expect(getComputedStyle(first!).borderBottomColor).toBe("rgb(43, 43, 48)");
     await expect(getComputedStyle(last!).borderBottomWidth).toBe("0px");
+    // Only the open item has a background.
+    const closed = "rgba(0, 0, 0, 0)";
+    await expect(getComputedStyle(first!).backgroundColor).toBe(closed);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "First" }));
+    await expect(getComputedStyle(first!).backgroundColor).not.toBe(closed);
+    await expect(getComputedStyle(last!).backgroundColor).toBe(closed);
   },
 };

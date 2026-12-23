@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent } from "storybook/test";
+import { Checkbox } from "../../../components/checkbox/index.js";
 import {
   Field,
   FieldDescription,
@@ -74,4 +76,26 @@ export const Orientations: Story = {
       ))}
     </div>
   ),
+};
+
+export const ChoiceCard: Story = {
+  render: () => (
+    <FieldLabel htmlFor="field-choice" className="max-w-sm">
+      <Field orientation="horizontal">
+        <Checkbox id="field-choice" />
+        <FieldContent>
+          <FieldTitle>Weekly summary</FieldTitle>
+          <FieldDescription>Receive one message every Monday.</FieldDescription>
+        </FieldContent>
+      </Field>
+    </FieldLabel>
+  ),
+  play: async ({ canvasElement }) => {
+    const label = canvasElement.querySelector('[data-slot="field-label"]')!;
+    await expect(getComputedStyle(label).borderTopWidth).toBe("1px");
+    await expect(getComputedStyle(label).borderTopColor).toBe("rgb(43, 43, 48)");
+    // Keyboard focus still replaces the resting color.
+    await userEvent.tab();
+    await expect(getComputedStyle(label).borderTopColor).not.toBe("rgb(43, 43, 48)");
+  },
 };
