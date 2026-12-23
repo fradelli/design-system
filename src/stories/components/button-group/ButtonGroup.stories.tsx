@@ -54,8 +54,10 @@ export const WithText: Story = {
       <Button variant="outline">Go</Button>
     </ButtonGroup>
   ),
-  play: async () => {
+  play: async ({ canvasElement }) => {
     await expectNoPageScroll();
+    const text = canvasElement.querySelector('[data-slot="button-group-text"]')!;
+    await expect(getComputedStyle(text).borderTopColor).toBe("rgb(43, 43, 48)");
   },
 };
 

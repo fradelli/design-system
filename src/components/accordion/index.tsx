@@ -10,7 +10,7 @@ function Accordion({ className, ...props }: AccordionPrimitive.Root.Props) {
       data-slot="accordion"
       className={(state) =>
         cn(
-          "overflow-hidden rounded-md border flex w-full flex-col",
+          "overflow-hidden rounded-md border border-border flex w-full flex-col",
           typeof className === "function" ? className(state) : className,
         )
       }
@@ -25,7 +25,7 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
       data-slot="accordion-item"
       className={(state) =>
         cn(
-          "data-open:bg-muted/50 not-last:border-b",
+          "data-open:bg-muted/50 not-last:border-b not-last:border-border",
           typeof className === "function" ? className(state) : className,
         )
       }
