@@ -44,8 +44,12 @@ export const Keyboard: StoryObj<typeof meta> = {
 export const Dividers: StoryObj<typeof meta> = {
   render: () => (
     <Accordion>
-      {["First", "Second"].map((name) => (
-        <AccordionItem key={name} value={name}>
+      {["First", "Custom", "Last"].map((name) => (
+        <AccordionItem
+          key={name}
+          value={name}
+          className={name === "Custom" ? "border-primary" : undefined}
+        >
           <AccordionTrigger>{name}</AccordionTrigger>
           <AccordionContent>Additional information.</AccordionContent>
         </AccordionItem>
@@ -54,10 +58,23 @@ export const Dividers: StoryObj<typeof meta> = {
   ),
   play: async ({ canvasElement }) => {
     const root = canvasElement.querySelector('[data-slot="accordion"]')!;
-    const [first, last] = Array.from(root.querySelectorAll('[data-slot="accordion-item"]'));
+    const [first, custom, last] = Array.from(root.querySelectorAll('[data-slot="accordion-item"]'));
     await expect(getComputedStyle(root).borderTopColor).toBe("rgb(43, 43, 48)");
     await expect(getComputedStyle(first!).borderBottomWidth).toBe("1px");
     await expect(getComputedStyle(first!).borderBottomColor).toBe("rgb(43, 43, 48)");
+    // A color set by the consumer replaces the default one.
+    await expect(getComputedStyle(custom!).borderBottomWidth).toBe("1px");
+    await expect(getComputedStyle(custom!).borderBottomColor).not.toBe("rgb(43, 43, 48)");
     await expect(getComputedStyle(last!).borderBottomWidth).toBe("0px");
+    // The trigger recipe sizes and colors the chevrons through their slot.
+    const icon = first!.querySelector('[data-slot="accordion-trigger-icon"]')!;
+    await expect(getComputedStyle(icon).width).toBe("16px");
+    await expect(getComputedStyle(icon).color).toBe("rgb(155, 155, 163)");
+    // Only the open item has a background.
+    const closed = "rgba(0, 0, 0, 0)";
+    await expect(getComputedStyle(first!).backgroundColor).toBe(closed);
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "First" }));
+    await expect(getComputedStyle(first!).backgroundColor).not.toBe(closed);
+    await expect(getComputedStyle(last!).backgroundColor).toBe(closed);
   },
 };
