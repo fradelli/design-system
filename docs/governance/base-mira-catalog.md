@@ -48,7 +48,7 @@ The local Select candidate has source, an explicit export, packed modules and a 
 | separator        | Present                           | Existing implementation, compatibility review pending                                                      |
 | sheet            | Present                           | Existing implementation, compatibility review pending                                                      |
 | sidebar          | Absent                            | Pending                                                                                                    |
-| skeleton         | Present                           | Existing implementation, compatibility review pending                                                      |
+| skeleton         | Present                           | Existing implementation; component skeletons added, see "Loading skeletons". |
 | slider           | Absent                            | Pending                                                                                                    |
 | sonner           | Absent                            | Pending                                                                                                    |
 | spinner          | Absent                            | Pending                                                                                                    |
@@ -75,6 +75,14 @@ The local Select candidate has source, an explicit export, packed modules and a 
 ### Table and Progress
 
 `@fradelli/ui/table` and `@fradelli/ui/progress` follow the official Base UI Mira recipes, read from the compiled `base-mira` registry items without running the CLI. The only adaptation maps the upstream `muted` color to the package `surface-interactive` token, as in Item and Kbd. Progress uses `@base-ui/react/progress`, already a dependency. Consumers name it with `ProgressLabel` or `aria-label`. Their first consumer is Kaizen's local roadmap view. Both are fundamental primitives and additive minor releases.
+
+### Loading skeletons
+
+The Mira registry has one generic `skeleton` recipe. The package keeps it and adds `TextSkeleton` and one skeleton for each component that shows loaded content: Button, Badge, Avatar, Card, Item, Input, and Table rows. They are custom, reuse the recipe of their component, and add no dependency. The consumer is Kaizen, for its loading screens.
+
+Components with fixed content, components that open on demand, and controls get no skeleton. Tabs, Breadcrumb, Prose, and Field render for real, with skeletons only in place of the missing content.
+
+One color differs from the recipe: inside `Item` with `variant="muted"`, skeletons use `border` instead of `surface-interactive`, because the item background is the same color at 50% and hid them. The Item recipe sets it through `--fd-skeleton-fill`.
 
 ### Form and selection recipes
 

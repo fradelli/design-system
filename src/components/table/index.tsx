@@ -1,5 +1,6 @@
 import type * as React from "react";
 import { cn } from "../../lib/cn.js";
+import { TextSkeleton } from "../skeleton/index.js";
 
 // Official shadcn/ui Mira recipe (preset b1HwjY1BI0, Base UI registry), with `muted`
 // mapped to the package surface tokens.
@@ -89,4 +90,35 @@ function TableCaption({ className, ...props }: React.ComponentProps<"caption">) 
   );
 }
 
-export { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption };
+type TableRowSkeletonProps = React.ComponentProps<"tr"> & {
+  /** Number of cells with one line of text. Ignored when the row receives `children`. */
+  columns?: number;
+};
+
+/** A TableRow whose cells are loading. Keep the real TableHeader above it. */
+function TableRowSkeleton({ children, columns = 1, ...props }: TableRowSkeletonProps) {
+  return (
+    <TableRow data-slot="table-row-skeleton" {...props} aria-hidden="true" inert>
+      {children ??
+        Array.from({ length: columns }, (_, index) => (
+          <TableCell key={index}>
+            <TextSkeleton className="w-[6em]" />
+          </TableCell>
+        ))}
+    </TableRow>
+  );
+}
+
+export {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableRowSkeleton,
+  TableCell,
+  TableCaption,
+};
+
+export type { TableRowSkeletonProps };

@@ -141,6 +141,31 @@ import { BarbellIcon } from "@fradelli/ui/icons/Barbell";
 
 With consumer routers, use `asChild` to provide a single link without nested anchors.
 
+### Loading skeletons
+
+A component that shows loaded content exports its skeleton from the same subpath: `ButtonSkeleton`, `BadgeSkeleton`, `AvatarSkeleton`, `CardSkeleton`, `ItemSkeleton`, `InputSkeleton`, and `TableRowSkeleton`. `@fradelli/ui/skeleton` has `TextSkeleton` for text and `Skeleton` for any other shape.
+
+```tsx
+import { ButtonSkeleton } from "@fradelli/ui/button";
+import { CardSkeleton } from "@fradelli/ui/card";
+import { TextSkeleton } from "@fradelli/ui/skeleton";
+
+<section aria-busy="true" aria-label="Workouts">
+  <p role="status" className="sr-only">
+    Loading the workouts
+  </p>
+  <TextSkeleton className="fd-text-section" />
+  <ButtonSkeleton>Change plan</ButtonSkeleton>
+  <CardSkeleton size="sm" />
+</section>;
+```
+
+- Sizes come from the component recipe. Pass the same `size`, `variant`, or `surface` as the loaded component; do not type a height.
+- `TextSkeleton` is as tall as a line of the text style it inherits, or of the `fd-text-*` class it receives. `lines` sets the number of lines and `className` the width.
+- `ButtonSkeleton` and `BadgeSkeleton` take a known label as `children`, hide it, and match its exact width.
+- `CardSkeleton`, `ItemSkeleton`, and `TableRowSkeleton` draw default content, or the skeletons passed as `children`. Everything inside them is hidden from assistive technology and cannot receive focus. To keep a title or a header readable, put skeletons inside the real component instead.
+- Skeletons are silent. The region around them announces the loading once, as above.
+
 ### Icons
 
 All 1,512 canonical drawings from the pinned Phosphor 2.1.10 SSR catalog are available

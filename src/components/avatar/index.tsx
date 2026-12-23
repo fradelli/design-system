@@ -4,10 +4,15 @@ import { Avatar as AvatarPrimitive } from "@base-ui/react/avatar";
 import type * as React from "react";
 
 import { cn } from "../../lib/cn.js";
+import { skeletonFill } from "../../lib/skeleton.js";
 
 // Official shadcn/ui Mira recipe (preset b1HwjY1BI0, Base UI registry). Colors are mapped to
 // the package tokens: `muted` to `surface-interactive`. Base UI shows AvatarFallback while
 // the image is missing, loading, or failed.
+
+// Shared by Avatar and AvatarSkeleton; `data-size` selects the size.
+const avatarStyles =
+  "group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten";
 
 type AvatarProps = AvatarPrimitive.Root.Props & {
   size?: "default" | "sm" | "lg";
@@ -19,12 +24,25 @@ function Avatar({ className, size = "default", ...props }: AvatarProps) {
       data-slot="avatar"
       data-size={size}
       className={(state) =>
-        cn(
-          "group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten",
-          typeof className === "function" ? className(state) : className,
-        )
+        cn(avatarStyles, typeof className === "function" ? className(state) : className)
       }
       {...props}
+    />
+  );
+}
+
+type AvatarSkeletonProps = Omit<React.ComponentProps<"span">, "children"> &
+  Pick<AvatarProps, "size">;
+
+/** Stands in for an Avatar of the same size. */
+function AvatarSkeleton({ className, size = "default", ...props }: AvatarSkeletonProps) {
+  return (
+    <span
+      data-slot="avatar-skeleton"
+      data-size={size}
+      className={cn(avatarStyles, skeletonFill, className)}
+      {...props}
+      aria-hidden="true"
     />
   );
 }
@@ -84,7 +102,7 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="avatar-group"
       className={cn(
-        "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background",
+        "group/avatar-group flex -space-x-2 *:data-[slot=avatar]:ring-2 *:data-[slot=avatar]:ring-background *:data-[slot=avatar-skeleton]:ring-2 *:data-[slot=avatar-skeleton]:ring-background",
         className,
       )}
       {...props}
@@ -105,6 +123,14 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) 
   );
 }
 
-export { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage };
+export {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+  AvatarImage,
+  AvatarSkeleton,
+};
 
-export type { AvatarFallbackProps, AvatarImageProps, AvatarProps };
+export type { AvatarFallbackProps, AvatarImageProps, AvatarProps, AvatarSkeletonProps };

@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import { cn } from "../../lib/cn.js";
 
 import { Slot } from "../../lib/slot.js";
+import { TextSkeleton } from "../skeleton/index.js";
 
 const cardVariants = cva(
   "group/card flex min-w-0 flex-col rounded-lg border text-xs/relaxed text-foreground fd-card",
@@ -89,6 +90,28 @@ export function CardFooter({ className, ...props }: ComponentProps<"div">) {
       className={cn("flex flex-wrap items-center gap-2", className)}
       {...props}
     />
+  );
+}
+
+/**
+ * A Card whose whole content is loading: real surface, border, and spacing. Shows a title and a
+ * description unless it receives `children`. To keep part of the content readable, put skeletons
+ * inside a Card instead.
+ */
+export function CardSkeleton({ children, ...props }: CardProps) {
+  return (
+    <Card data-slot="card-skeleton" {...props} aria-hidden="true" inert>
+      {children ?? (
+        <CardHeader>
+          <CardTitle>
+            <TextSkeleton />
+          </CardTitle>
+          <CardDescription>
+            <TextSkeleton className="w-[20em]" />
+          </CardDescription>
+        </CardHeader>
+      )}
+    </Card>
   );
 }
 
