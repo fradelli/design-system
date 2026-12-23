@@ -11,6 +11,31 @@ const meta = { title: "Components/Accordion", component: Accordion } satisfies M
   typeof Accordion
 >;
 export default meta;
+// --fd-color-border, not the text color that a border without a color takes.
+const borderColor = "rgb(43, 43, 48)";
+
+export const Items: StoryObj<typeof meta> = {
+  render: () => (
+    <Accordion>
+      <AccordionItem value="details">
+        <AccordionTrigger>Details</AccordionTrigger>
+        <AccordionContent>Additional information.</AccordionContent>
+      </AccordionItem>
+      <AccordionItem value="history">
+        <AccordionTrigger>History</AccordionTrigger>
+        <AccordionContent>Previous changes.</AccordionContent>
+      </AccordionItem>
+    </Accordion>
+  ),
+  play: async ({ canvasElement }) => {
+    const style = (slot: string) =>
+      getComputedStyle(canvasElement.querySelector(`[data-slot="${slot}"]`)!);
+    await expect(style("accordion").borderTopColor).toBe(borderColor);
+    await expect(style("accordion-item").borderBottomWidth).toBe("1px");
+    await expect(style("accordion-item").borderBottomColor).toBe(borderColor);
+  },
+};
+
 export const Keyboard: StoryObj<typeof meta> = {
   render: () => (
     <Accordion>

@@ -54,8 +54,12 @@ export const WithText: Story = {
       <Button variant="outline">Go</Button>
     </ButtonGroup>
   ),
-  play: async () => {
+  play: async ({ canvas }) => {
     await expectNoPageScroll();
+    // --fd-color-border, not the text color that a border without a color takes.
+    await expect(getComputedStyle(canvas.getByText("https://")).borderTopColor).toBe(
+      "rgb(43, 43, 48)",
+    );
   },
 };
 

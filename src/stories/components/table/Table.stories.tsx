@@ -61,5 +61,11 @@ export const Default: Story = {
     const table = within(canvasElement).getByRole("table", { name: "Work items by area" });
     await expect(table).toBeVisible();
     await expect(within(table).getAllByRole("row")).toHaveLength(5);
+    // --fd-color-border, not the text color that a border without a color takes.
+    const borderColor = "rgb(43, 43, 48)";
+    const [headerRow, bodyRow] = within(table).getAllByRole("row");
+    await expect(getComputedStyle(headerRow!).borderBottomColor).toBe(borderColor);
+    await expect(getComputedStyle(bodyRow!).borderBottomColor).toBe(borderColor);
+    await expect(getComputedStyle(table.querySelector("tfoot")!).borderTopColor).toBe(borderColor);
   },
 };
