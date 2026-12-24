@@ -35,7 +35,9 @@ describe("release configuration", () => {
     expect(githubPackages).toContain("github.event_name == 'push'");
     expect(publicNpm).toContain("github.event_name == 'workflow_dispatch'");
     expect(publicNpm).toContain("github.ref == 'refs/heads/main'");
-    expect(publicNpm).not.toContain(": write");
+    expect(publicNpm?.match(/[\w-]+: write/g)).toEqual(["id-token: write"]);
+    expect(publicNpm).not.toContain("secrets.");
+    expect(githubPackages).not.toContain("id-token: write");
     expect(publicNpm).toContain("node scripts/verify-publish-context.mjs");
     expect(publicNpm).toContain("--registry=https://registry.npmjs.org --access=public");
   });

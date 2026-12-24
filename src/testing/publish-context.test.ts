@@ -15,6 +15,13 @@ const validEnvironment = {
   NODE_AUTH_TOKEN: "non-secret-test-value",
 };
 
+const manualRun = {
+  GITHUB_EVENT_NAME: "workflow_dispatch",
+  NODE_AUTH_TOKEN: "",
+  ACTIONS_ID_TOKEN_REQUEST_URL: "https://example.test/oidc",
+  ACTIONS_ID_TOKEN_REQUEST_TOKEN: "non-secret-test-value",
+};
+
 function run(overrides: NodeJS.ProcessEnv = {}) {
   return spawnSync(process.execPath, [scriptPath], {
     encoding: "utf8",
@@ -28,11 +35,17 @@ const invalidContexts: Array<[string, NodeJS.ProcessEnv]> = [
   ["another repository", { GITHUB_REPOSITORY: "fradelli/fork" }],
   ["another ref", { GITHUB_REF: "refs/heads/feature" }],
   ["missing token", { NODE_AUTH_TOKEN: "" }],
+  ["a push with only OIDC access", { ...manualRun, GITHUB_EVENT_NAME: "push" }],
+  ["a manual run without OIDC access", { ...manualRun, ACTIONS_ID_TOKEN_REQUEST_URL: "" }],
+  ["a manual run without the OIDC token", { ...manualRun, ACTIONS_ID_TOKEN_REQUEST_TOKEN: "" }],
 ];
 
 describe("publish context guard", () => {
-  it("accepts only a push workflow on main", () => {
-    const result = run();
+  it.each<[string, NodeJS.ProcessEnv]>([
+    ["a push workflow on main", {}],
+    ["a manual run on main with OIDC access", manualRun],
+  ])("accepts %s", (_scenario, environment) => {
+    const result = run(environment);
 
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("Publishing context validated");

@@ -59,6 +59,18 @@ After the version PR merges and the automated flow publishes to GitHub Packages,
 
 npm takes a few minutes to serve a new version, so the install check retries every 30 seconds, up to 10 times. When the version is already on npm, the publish step skips it. A rerun after a failed check therefore publishes nothing again.
 
+The job stores no npm token. npm trusts it through [Trusted Publishing](https://docs.npmjs.com/trusted-publishers): GitHub issues an OIDC credential for one run, and npm accepts it only from the repository and workflow file registered in the package settings.
+
+| Field             | Value                              |
+| ----------------- | ---------------------------------- |
+| Publisher         | GitHub Actions                     |
+| Repository        | `fradelli/design-system`           |
+| Workflow filename | `release.yml`                      |
+| Environment name  | empty                              |
+| Allowed actions   | `npm publish`, without `dist-tag`  |
+
+Renaming the workflow file or the repository breaks the publication until the connection is created again. npm reports a wrong connection only when the job publishes, usually as a `404` on the `PUT` request.
+
 ## Recovery and rollback
 
 If the workflow fails before upload, fix the cause and use **Re-run failed jobs** on the same run. The same applies when only the public npm install check fails after publication. Do not create a tag or version manually. If a faulty version has already been published, do not delete or republish it: create a patch Changeset, publish a new version through the normal flow, and temporarily pin affected consumers to the exact last known good version. If only a consumer's access fails, fix **Manage Actions access**. Do not make the package public or add a PAT to a consumer repository.
