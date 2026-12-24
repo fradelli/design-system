@@ -78,8 +78,10 @@ jobs:
     if: github.repository == 'fradelli/design-system' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # npm trusts this repository and this file name (Trusted Publishing), so no npm token exists.
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -105,7 +107,6 @@ jobs:
       - run: npm run ci
       - name: Publish to npm
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_PUBLIC_PUBLISH_TOKEN }}
           RELEASE_VERSION: ${{ inputs.version }}
         run: |
           node scripts/verify-publish-context.mjs

@@ -10,7 +10,7 @@ This repository contains the architectural contract, governance rules, and the `
 
 For versions published on public npm, run `npm install --save-exact @fradelli/ui@<version>` in a project that resolves the `@fradelli` scope through the public registry. No install token is required.
 
-To publish an exact version publicly, run the Release workflow manually from `main` after the version PR merges. Supply the version from `package.json`. Configure the repository secret `NPM_PUBLIC_PUBLISH_TOKEN` with npm publish permission for the package. The workflow validates the tarball and verifies anonymous installation after publication.
+To publish an exact version publicly, run the Release workflow manually from `main` after the version PR merges. Supply the version from `package.json`. npm trusts the workflow through Trusted Publishing, so the repository stores no npm token. The workflow validates the tarball and verifies anonymous installation after publication.
 
 The KAN-222 scaffold produces an ESM tarball with TypeScript declarations and an explicit CSS entry point. Release automation validates the package, creates a version PR, and publishes only after that PR merges.
 
