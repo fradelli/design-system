@@ -38,6 +38,7 @@
   --color-status-destructive-foreground: var(--fd-color-status-destructive-foreground);
   --color-status-destructive-border: var(--fd-color-status-destructive-border);
   --color-category-yellow: var(--fd-color-category-yellow-solid);
+  --color-category-yellow-vivid: var(--fd-color-category-yellow-vivid);
   --color-category-yellow-100: var(--fd-color-category-yellow-100);
   --color-category-yellow-300: var(--fd-color-category-yellow-300);
   --color-category-yellow-600: var(--fd-color-category-yellow-600);
@@ -45,6 +46,7 @@
   --color-category-yellow-foreground: var(--fd-color-category-yellow-foreground);
   --color-category-yellow-border: var(--fd-color-category-yellow-border);
   --color-category-orange: var(--fd-color-category-orange-solid);
+  --color-category-orange-vivid: var(--fd-color-category-orange-vivid);
   --color-category-orange-100: var(--fd-color-category-orange-100);
   --color-category-orange-300: var(--fd-color-category-orange-300);
   --color-category-orange-600: var(--fd-color-category-orange-600);
@@ -52,6 +54,7 @@
   --color-category-orange-foreground: var(--fd-color-category-orange-foreground);
   --color-category-orange-border: var(--fd-color-category-orange-border);
   --color-category-red: var(--fd-color-category-red-solid);
+  --color-category-red-vivid: var(--fd-color-category-red-vivid);
   --color-category-red-100: var(--fd-color-category-red-100);
   --color-category-red-300: var(--fd-color-category-red-300);
   --color-category-red-600: var(--fd-color-category-red-600);
@@ -59,6 +62,7 @@
   --color-category-red-foreground: var(--fd-color-category-red-foreground);
   --color-category-red-border: var(--fd-color-category-red-border);
   --color-category-pink: var(--fd-color-category-pink-solid);
+  --color-category-pink-vivid: var(--fd-color-category-pink-vivid);
   --color-category-pink-100: var(--fd-color-category-pink-100);
   --color-category-pink-300: var(--fd-color-category-pink-300);
   --color-category-pink-600: var(--fd-color-category-pink-600);
@@ -66,6 +70,7 @@
   --color-category-pink-foreground: var(--fd-color-category-pink-foreground);
   --color-category-pink-border: var(--fd-color-category-pink-border);
   --color-category-purple: var(--fd-color-category-purple-solid);
+  --color-category-purple-vivid: var(--fd-color-category-purple-vivid);
   --color-category-purple-100: var(--fd-color-category-purple-100);
   --color-category-purple-300: var(--fd-color-category-purple-300);
   --color-category-purple-600: var(--fd-color-category-purple-600);
@@ -73,6 +78,7 @@
   --color-category-purple-foreground: var(--fd-color-category-purple-foreground);
   --color-category-purple-border: var(--fd-color-category-purple-border);
   --color-category-blue: var(--fd-color-category-blue-solid);
+  --color-category-blue-vivid: var(--fd-color-category-blue-vivid);
   --color-category-blue-100: var(--fd-color-category-blue-100);
   --color-category-blue-300: var(--fd-color-category-blue-300);
   --color-category-blue-600: var(--fd-color-category-blue-600);
@@ -80,6 +86,7 @@
   --color-category-blue-foreground: var(--fd-color-category-blue-foreground);
   --color-category-blue-border: var(--fd-color-category-blue-border);
   --color-category-cyan: var(--fd-color-category-cyan-solid);
+  --color-category-cyan-vivid: var(--fd-color-category-cyan-vivid);
   --color-category-cyan-100: var(--fd-color-category-cyan-100);
   --color-category-cyan-300: var(--fd-color-category-cyan-300);
   --color-category-cyan-600: var(--fd-color-category-cyan-600);
@@ -87,6 +94,7 @@
   --color-category-cyan-foreground: var(--fd-color-category-cyan-foreground);
   --color-category-cyan-border: var(--fd-color-category-cyan-border);
   --color-category-green: var(--fd-color-category-green-solid);
+  --color-category-green-vivid: var(--fd-color-category-green-vivid);
   --color-category-green-100: var(--fd-color-category-green-100);
   --color-category-green-300: var(--fd-color-category-green-300);
   --color-category-green-600: var(--fd-color-category-green-600);
@@ -94,6 +102,7 @@
   --color-category-green-foreground: var(--fd-color-category-green-foreground);
   --color-category-green-border: var(--fd-color-category-green-border);
   --color-category-lilac: var(--fd-color-category-lilac-solid);
+  --color-category-lilac-vivid: var(--fd-color-category-lilac-vivid);
   --color-category-lilac-100: var(--fd-color-category-lilac-100);
   --color-category-lilac-300: var(--fd-color-category-lilac-300);
   --color-category-lilac-600: var(--fd-color-category-lilac-600);
@@ -101,6 +110,7 @@
   --color-category-lilac-foreground: var(--fd-color-category-lilac-foreground);
   --color-category-lilac-border: var(--fd-color-category-lilac-border);
   --color-category-sage: var(--fd-color-category-sage-solid);
+  --color-category-sage-vivid: var(--fd-color-category-sage-vivid);
   --color-category-sage-100: var(--fd-color-category-sage-100);
   --color-category-sage-300: var(--fd-color-category-sage-300);
   --color-category-sage-600: var(--fd-color-category-sage-600);
@@ -108,6 +118,7 @@
   --color-category-sage-foreground: var(--fd-color-category-sage-foreground);
   --color-category-sage-border: var(--fd-color-category-sage-border);
   --color-category-peach: var(--fd-color-category-peach-solid);
+  --color-category-peach-vivid: var(--fd-color-category-peach-vivid);
   --color-category-peach-100: var(--fd-color-category-peach-100);
   --color-category-peach-300: var(--fd-color-category-peach-300);
   --color-category-peach-600: var(--fd-color-category-peach-600);
@@ -115,6 +126,7 @@
   --color-category-peach-foreground: var(--fd-color-category-peach-foreground);
   --color-category-peach-border: var(--fd-color-category-peach-border);
   --color-category-sky: var(--fd-color-category-sky-solid);
+  --color-category-sky-vivid: var(--fd-color-category-sky-vivid);
   --color-category-sky-100: var(--fd-color-category-sky-100);
   --color-category-sky-300: var(--fd-color-category-sky-300);
   --color-category-sky-600: var(--fd-color-category-sky-600);
@@ -122,6 +134,7 @@
   --color-category-sky-foreground: var(--fd-color-category-sky-foreground);
   --color-category-sky-border: var(--fd-color-category-sky-border);
   --color-category-rose: var(--fd-color-category-rose-solid);
+  --color-category-rose-vivid: var(--fd-color-category-rose-vivid);
   --color-category-rose-100: var(--fd-color-category-rose-100);
   --color-category-rose-300: var(--fd-color-category-rose-300);
   --color-category-rose-600: var(--fd-color-category-rose-600);
@@ -129,6 +142,7 @@
   --color-category-rose-foreground: var(--fd-color-category-rose-foreground);
   --color-category-rose-border: var(--fd-color-category-rose-border);
   --color-category-coral: var(--fd-color-category-coral-solid);
+  --color-category-coral-vivid: var(--fd-color-category-coral-vivid);
   --color-category-coral-100: var(--fd-color-category-coral-100);
   --color-category-coral-300: var(--fd-color-category-coral-300);
   --color-category-coral-600: var(--fd-color-category-coral-600);
@@ -136,6 +150,7 @@
   --color-category-coral-foreground: var(--fd-color-category-coral-foreground);
   --color-category-coral-border: var(--fd-color-category-coral-border);
   --color-category-lime: var(--fd-color-category-lime-solid);
+  --color-category-lime-vivid: var(--fd-color-category-lime-vivid);
   --color-category-lime-100: var(--fd-color-category-lime-100);
   --color-category-lime-300: var(--fd-color-category-lime-300);
   --color-category-lime-600: var(--fd-color-category-lime-600);
@@ -143,6 +158,7 @@
   --color-category-lime-foreground: var(--fd-color-category-lime-foreground);
   --color-category-lime-border: var(--fd-color-category-lime-border);
   --color-category-indigo: var(--fd-color-category-indigo-solid);
+  --color-category-indigo-vivid: var(--fd-color-category-indigo-vivid);
   --color-category-indigo-100: var(--fd-color-category-indigo-100);
   --color-category-indigo-300: var(--fd-color-category-indigo-300);
   --color-category-indigo-600: var(--fd-color-category-indigo-600);
@@ -150,6 +166,7 @@
   --color-category-indigo-foreground: var(--fd-color-category-indigo-foreground);
   --color-category-indigo-border: var(--fd-color-category-indigo-border);
   --color-category-magenta: var(--fd-color-category-magenta-solid);
+  --color-category-magenta-vivid: var(--fd-color-category-magenta-vivid);
   --color-category-magenta-100: var(--fd-color-category-magenta-100);
   --color-category-magenta-300: var(--fd-color-category-magenta-300);
   --color-category-magenta-600: var(--fd-color-category-magenta-600);

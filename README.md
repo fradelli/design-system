@@ -264,3 +264,7 @@ The catalog is published to [GitHub Pages](https://fradelli.github.io/design-sys
 The catalog follows `main` and may include changes that have not been published in a package version. Hosting Storybook does not change package access on GitHub Packages or update consumers.
 
 See the [publishing guide](docs/governance/storybook-publishing.md) for configuration, verification, and recovery.
+
+### Vivid artwork colors
+
+Each of the 17 categories has a vivid shade for decorative gradients and illustrations, available through CSS (`--fd-color-category-green-vivid`) and Tailwind (`bg-category-green-vivid`). The `--fd-primitive-color-vivid-*` group also includes gold, destructive, neutral and graphite. Neutral and graphite use lightness extremes. Keep semantic tokens for text, controls and status indicators.
