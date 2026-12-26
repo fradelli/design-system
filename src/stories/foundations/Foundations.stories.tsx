@@ -40,13 +40,15 @@ const categories = [
   "indigo",
   "magenta",
 ];
-const shades = ["100", "300", "solid", "600", "border", "subtle"];
+const shades = ["100", "300", "solid", "600", "border", "subtle", "vivid"];
 
 export const Colors: Story = {
   render: () => (
     <Page title="Colors">
       <p className="fd-text-interface">
-        Every category has the same six shades. The name is --fd-color-category-NAME-SHADE.
+        Every category has the same seven shades. The name is --fd-color-category-NAME-SHADE. Vivid
+        is only for decoration, such as gradients and illustrations: never for text, controls, or
+        states.
       </p>
       <section className="palette-grid" aria-label="Category colors">
         {categories.map((name) => (

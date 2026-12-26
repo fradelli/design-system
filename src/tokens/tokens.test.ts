@@ -37,6 +37,15 @@ const addedValues: Record<string, string[]> = {
 const categories = Object.keys((semantic.color as Record<string, unknown>).category as object);
 
 describe("design tokens", () => {
+  it.each([
+    ["green", "#10D986"],
+    ["yellow", "#FFD21A"],
+    ["orange", "#FF7915"],
+    ["purple", "#9147FA"],
+  ])("exposes vivid %s for artwork", (name, value) => {
+    expect(resolveToken(documents, `primitive.color.vivid.${name}`)).toBe(value);
+  });
+
   it("keeps semantic values as resolvable aliases", () => {
     walkTokens(semantic, (path, value) => {
       expect(value, path).toMatch(/^\{.+\}$/u);
@@ -47,6 +56,9 @@ describe("design tokens", () => {
   it("defines seventeen categories with the same shades", () => {
     expect(categories).toHaveLength(17);
     for (const category of categories) {
+      expect(resolveToken(documents, `color.category.${category}.vivid`)).toBe(
+        resolveToken(documents, `primitive.color.vivid.${category}`),
+      );
       for (const shade of shades) {
         const value = resolveToken(documents, `color.category.${category}.${shade}`);
         expect(value, `${category}.${shade}`).toMatch(/^#[\dA-F]{6}$/u);
@@ -91,7 +103,7 @@ describe("design tokens", () => {
     for (const category of categories) {
       const token = `--fd-color-category-${category}`;
       expect(css).toContain(`--color-category-${category}: var(${token}-solid);`);
-      for (const role of ["100", "300", "600", "subtle", "foreground", "border"]) {
+      for (const role of ["100", "300", "600", "vivid", "subtle", "foreground", "border"]) {
         expect(css).toContain(`--color-category-${category}-${role}: var(${token}-${role});`);
       }
     }

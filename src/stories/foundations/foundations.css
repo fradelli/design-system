@@ -31,7 +31,7 @@
 
 .shade-row {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: var(--fd-space-1);
   margin: 0;
   padding: 0;
