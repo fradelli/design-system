@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0
+
+### Minor Changes
+
+- cb83dd0: Add vivid shades for all 17 categories, Tailwind utilities and supporting color primitives for gradients and illustrations. Existing category colors stay unchanged.
+
 ## 0.10.0
 
 ### Minor Changes
