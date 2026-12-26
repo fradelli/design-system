@@ -147,6 +147,8 @@ export const KeyboardAndEscape: Story = {
     await userEvent.keyboard("{End}{Enter}");
     await waitFor(() => expect(trigger).toHaveTextContent("High"));
     await userEvent.click(trigger);
+    // The previous listbox stays visible during its exit animation.
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "true"));
     await expect(await page.findByRole("listbox")).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(page.queryByRole("listbox")).not.toBeInTheDocument());
@@ -176,7 +178,9 @@ export const InsideDialog: Story = {
     await userEvent.click(await page.findByRole("option", { name: "High" }));
     await waitFor(() => expect(trigger).toHaveTextContent("High"));
     await userEvent.click(trigger);
-    // Escape before the listbox opens belongs to the Dialog; wait until the Select owns it.
+    // The previous listbox stays visible during its exit animation, when Escape belongs to the
+    // Dialog; wait until the Select is open again.
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "true"));
     await expect(await page.findByRole("listbox")).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(page.queryByRole("listbox")).not.toBeInTheDocument());
