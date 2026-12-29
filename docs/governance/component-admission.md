@@ -24,7 +24,7 @@ Any prop such as `product`, `sandictsVariant`, or `kaizenVariant` fails admissio
 | `Button` | Admit | Fundamental visual primitive without domain behavior |
 | `Popover` | Admit | Fundamental primitive with shared positioning and semantics |
 | `RadioGroup` | Admit | Fundamental single-selection primitive with keyboard and disabled states |
-| `StatusBadge` | Keep local | Status mapping still belongs to apps; reconsider only the generic primitive |
+| `StatusBadge` | Admit | The package has the generic tones; each app maps its statuses to them |
 | `Calendar` | Keep local | Schedules, events, permissions, and actions still compose differently by domain |
 | Categorical tokens | Admit | The package supplies colors; each app defines their meaning |
 
