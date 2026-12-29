@@ -1,0 +1,9 @@
+---
+"@fradelli/ui": minor
+---
+
+`Dialog`, `Select`, `Combobox`, `DropdownMenu`, `ContextMenu`, `Tooltip`, and `Accordion` now move when they open and close, as their recipes describe. Their classes were there, but nothing defined them. A person who prefers less motion still sees no animation.
+
+These components now stay in the page for about 0.1 s after they close, 0.2 s for `Accordion`. A test must wait until they leave.
+
+The new dependency `tw-animate-css` comes with the package. An application that already imports it can remove its own import.
