@@ -1,6 +1,6 @@
 # ADR 0004 — Consistent composition across surfaces
 
-- **Status:** Accepted by the user for implementation; publication pending
+- **Status:** Accepted; published in `0.5.0`
 - **Date:** 2026-10-19
 - **Decision:** Supersedes ADR 0003's preservation of padding and slots; retains its material decisions and ADR 0001's boundaries.
 

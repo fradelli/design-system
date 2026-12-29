@@ -1,6 +1,6 @@
 # ADR 0003 — Shared glass visual language
 
-- **Status:** Accepted for implementation; consumer validation and publication pending
+- **Status:** Accepted; published in `0.5.0`. [ADR 0004](0004-consistent-component-composition.md) replaces its rules for padding and slots
 - **Date:** 2026-10-19
 - **Decision:** Extends ADR 0001 for consumers and visual treatment while preserving its architectural boundaries
 

@@ -1,6 +1,6 @@
 # ADR 0002 — Accessible native primitives without a headless dependency
 
-- **Status:** Accepted
+- **Status:** Superseded in part by [ADR 0006](0006-mira-component-recipes.md), which allows Base UI, and [ADR 0011](0011-base-ui-overlays-and-drag-and-drop.md), which replaces the native dialog and popover
 - **Date:** 2026-10-04
 - **Decision makers:** Sandicts product owner and frontend/design-system
 - **Supersedes:** The technical direction for primitives recorded in ADR 0001

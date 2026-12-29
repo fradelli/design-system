@@ -240,8 +240,8 @@ Card uses glass by default and offers `surface="solid"`. Read [ADR 0003](docs/de
 
 ### Consumers
 
-- [Sandicts](https://github.com/fradelli/reactjs-sandicts-web): scheduling and sports management.
-- [Kaizen](https://github.com/fradelli/kaizen-app): personal organization, healthy routines, diet, and tasks.
+- [Sandicts](https://github.com/fradelli/nextjs-suna-app): scheduling and sports management.
+- [Kaizen](https://github.com/fradelli/nextjs-kaizen-app): personal organization, healthy routines, diet, and tasks.
 
 Each application owns its pages, features, business rules, integrations, brand, and release cycle. The Design System shares only identity, tokens, primitives, and domain-agnostic visual patterns.
 
