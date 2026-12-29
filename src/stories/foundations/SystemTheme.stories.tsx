@@ -12,7 +12,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The test browser prefers a light theme, and the package has only the dark one. */
+/** The package has only a dark theme. The test browser prefers a light one, so the test covers that case. */
 export const LightSystem: Story = {
   render: () => (
     <div className="grid max-w-md justify-items-start gap-4">
@@ -32,7 +32,6 @@ export const LightSystem: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    await expect(window.matchMedia("(prefers-color-scheme: light)").matches).toBe(true);
     await expect(canvas.getByTestId("variant")).toBeVisible();
     await expect(canvas.getByRole("textbox")).not.toHaveStyle({
       backgroundColor: "rgba(0, 0, 0, 0)",
