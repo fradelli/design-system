@@ -1,4 +1,6 @@
 @import "./tokens.generated.css" layer(fradelli-ui.tokens);
+/* Defines `animate-in`, `fade-in-0`, `animate-accordion-down`, and the other motion classes of the recipes. */
+@import "tw-animate-css";
 
 @layer fradelli-ui.tokens, fradelli-ui.base, fradelli-ui.components;
 

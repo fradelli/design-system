@@ -77,6 +77,10 @@ const stylesheet = import.meta.resolve("@fradelli/ui/styles.css");
 const css = await readFile(new URL(stylesheet), "utf8");
 if (!css.includes("--fd-color-background")) throw new Error("The CSS entry point is invalid.");
 const compiled = await readFile("output.css", "utf8");
+// The recipes use motion classes that Tailwind does not have, so the package must bring them.
+if (!/@keyframes enter\b/.test(compiled) || !/@keyframes exit\b/.test(compiled)) {
+  throw new Error("The motion classes of the components have no style in the consumer CSS.");
+}
 for (const expected of [".bg-primary", ".motion-reduce\\:animate-none", "prefers-reduced-motion"]) {
   if (!compiled.includes(expected)) throw new Error(`Shared class is missing: ${expected}`);
 }
