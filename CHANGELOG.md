@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.13.0
+
+### Minor Changes
+
+- 4c42667: `Dialog`, `Select`, `Combobox`, `DropdownMenu`, `ContextMenu`, `Tooltip`, and `Accordion` now move when they open and close, as their recipes describe. Their classes were there, but nothing defined them. On a small screen, `Dialog` is a bottom panel and moves only when it opens. A person who prefers less motion still sees no animation.
+
+  These components now stay in the page for about 0.1 s after they close, 0.2 s for `Accordion`. They also start transparent. A test must wait until they appear and until they leave.
+
+  The new dependency `tw-animate-css` comes with the package. An application that already imports it can remove its own import.
+
+### Patch Changes
+
+- b5df465: The components look the same when the operating system prefers a light theme. Before, buttons, fields, tabs, switches, and other controls lost part of their dark style there.
+
+  The Tailwind variant `dark:` now always applies in an application that imports `@fradelli/ui/styles.css`, also in its own classes. An application that needs another meaning defines its own `@custom-variant dark` after the import.
+
+- c04fa57: `Sheet`, `Dialog`, and `AlertDialog` give the focus back to a link of an SVG drawing that opened them. Before, the focus was lost when they closed.
+- 0f51f8e: The motion duration tokens are now written in seconds, for example `0.12s` instead of `120ms`. The durations are the same. Code that reads these variables as text must accept both units.
+
 ## 0.12.0
 
 ### Minor Changes
