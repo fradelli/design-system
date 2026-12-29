@@ -64,9 +64,9 @@ Run `npm run ci` in the package and the applicable gates in each consumer. Story
 
 The 0.5.0 publication uses package and portfolio evidence, explicitly authorized by ADR 0005. Kaizen and Sandicts need their own migrations and validation before adopting this version. Publish only through the `Release` workflow. Rollback requires restoring consumer code, CSS, manifest, and lockfile together; never overwrite a published version.
 
-## Native overlay composition
+## Overlay composition
 
-Sheet and AlertDialog use `dialog.showModal()` and the native backdrop. Their Portal components preserve composition without adding a second portal layer; SheetOverlay renders no extra element, and AlertDialogOverlay is a compatibility component without its own visual layer. Backdrop appearance is provided by native Content/CSS. Popover.Content creates its own portal in `body`; Popover.Portal preserves composition.
+`SheetContent`, `AlertDialogContent`, and `Popover.Content` create their own Base UI portal in `body`, as [ADR 0011](../decisions/0011-base-ui-overlays-and-drag-and-drop.md) records. The exported Portal and Overlay parts only keep the composition of consumers and draw nothing.
 
 Popover constrains its box to the viewport, tracks resize and scroll as well as size changes, and may flip sides when the opposite side has room. Color, position, and material do not change dialog semantics. Apps remain responsible for names, labels, and content.
 

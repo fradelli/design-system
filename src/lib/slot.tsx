@@ -53,7 +53,7 @@ export function Slot({ children, className, ...slotProps }: SlotProps) {
   return cloneElement(child, mergedProps);
 }
 
-function assignRef<T>(ref: Ref<T> | undefined, value: T) {
+export function assignRef<T>(ref: Ref<T> | undefined, value: T) {
   if (typeof ref === "function") ref(value);
   else if (ref) ref.current = value;
 }

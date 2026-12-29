@@ -282,31 +282,26 @@
     }
   }
 
-  dialog[data-slot="alert-dialog-content"][open],
-  dialog[data-slot="sheet-content"][open] {
+  [data-slot="alert-dialog-content"],
+  [data-slot="sheet-content"] {
     animation: fradelli-dialog-enter var(--fd-motion-duration-normal)
       var(--fd-motion-easing-standard) both;
   }
 
-  dialog[data-slot="sheet-content"][open][data-side="right"] {
+  [data-slot="sheet-content"][data-side="right"] {
     animation-name: fradelli-sheet-enter-right;
   }
 
-  dialog[data-slot="sheet-content"][open][data-side="left"] {
+  [data-slot="sheet-content"][data-side="left"] {
     animation-name: fradelli-sheet-enter-left;
   }
 
-  dialog[data-slot="sheet-content"][open][data-side="top"] {
+  [data-slot="sheet-content"][data-side="top"] {
     animation-name: fradelli-sheet-enter-top;
   }
 
-  dialog[data-slot="sheet-content"][open][data-side="bottom"] {
+  [data-slot="sheet-content"][data-side="bottom"] {
     animation-name: fradelli-sheet-enter-bottom;
-  }
-
-  dialog::backdrop {
-    animation: fradelli-backdrop-enter var(--fd-motion-duration-normal)
-      var(--fd-motion-easing-standard) both;
   }
 
   [data-slot="popover-content"] {
@@ -369,15 +364,6 @@
     }
   }
 
-  @keyframes fradelli-backdrop-enter {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-
   @keyframes fradelli-popover-enter {
     from {
       opacity: 0;
@@ -390,8 +376,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    dialog,
-    dialog::backdrop,
+    [data-slot="alert-dialog-content"],
+    [data-slot="sheet-content"],
     [data-slot="popover-content"] {
       animation: none !important;
       transition: none !important;
@@ -800,7 +786,7 @@
 /* Responsive modal presentation shared by consuming applications. */
 @media (width < 48rem) {
   [data-slot="dialog-content"],
-  dialog[data-slot="alert-dialog-content"] {
+  [data-slot="alert-dialog-content"] {
     top: auto;
     bottom: 0;
     left: 0;
@@ -821,7 +807,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="dialog-content"],
-  dialog[data-slot="alert-dialog-content"] {
+  [data-slot="alert-dialog-content"] {
     animation: none;
   }
 }

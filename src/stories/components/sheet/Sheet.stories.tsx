@@ -60,11 +60,11 @@ export const Sides: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const doc = canvasElement.ownerDocument;
+    const page = within(doc.body);
     for (const side of ["left", "right", "top", "bottom"]) {
-      const panel = canvasElement.querySelector<HTMLDialogElement>(`[data-side="${side}"]`)!;
-      await expect(getComputedStyle(panel).display).toBe("none");
       const trigger = canvas.getByRole("button", { name: `Open ${side}` });
       await userEvent.click(trigger);
+      const panel = await page.findByRole("dialog");
       await waitFor(async () => {
         const box = panel.getBoundingClientRect();
         const viewport = doc.documentElement;
@@ -78,9 +78,9 @@ export const Sides: Story = {
                 : viewport.clientHeight - box.bottom;
         await expect(Math.abs(edge)).toBeLessThan(1);
       });
-      await userEvent.click(canvas.getByRole("button", { name: `Close ${side}` }));
-      await expect(getComputedStyle(panel).display).toBe("none");
-      await expect(trigger).toHaveFocus();
+      await userEvent.click(page.getByRole("button", { name: `Close ${side}` }));
+      await waitFor(() => expect(panel).not.toBeInTheDocument());
+      await waitFor(() => expect(trigger).toHaveFocus());
     }
   },
 };

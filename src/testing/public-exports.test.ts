@@ -20,6 +20,7 @@ const expected = [
   "./context-menu",
   "./dialog",
   "./distribution-bar",
+  "./drag-and-drop",
   "./dropdown-menu",
   "./empty",
   "./field",

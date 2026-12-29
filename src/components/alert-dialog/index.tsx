@@ -1,33 +1,17 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
+import { useContext, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
-import { Slot } from "../../lib/slot.js";
-
-type AlertDialogContextValue = {
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  titleId: string;
-  descriptionId: string;
-  triggerRef: React.RefObject<HTMLElement | null>;
-};
-
-const AlertDialogContext = createContext<AlertDialogContextValue | null>(null);
-
-function useAlertDialogContext() {
-  const value = useContext(AlertDialogContext);
-  if (!value) throw new Error("AlertDialog parts must be rendered inside AlertDialog.");
-  return value;
-}
+import {
+  getPressProps,
+  isFocusPrevented,
+  modalOverlayClassName,
+  ModalPopupContext,
+  useModalPopupRef,
+  useModalRoot,
+  type AutoFocusHandler,
+} from "../../lib/overlay.js";
 
 export type AlertDialogProps = Readonly<{
   children: ReactNode;
@@ -36,61 +20,32 @@ export type AlertDialogProps = Readonly<{
   onOpenChange?: (open: boolean) => void;
 }>;
 
-export function AlertDialog({
-  children,
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-}: AlertDialogProps) {
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-  const open = controlledOpen ?? uncontrolledOpen;
-  const generatedId = useId();
-  const triggerRef = useRef<HTMLElement>(null);
-  const setOpen = (nextOpen: boolean) => {
-    if (controlledOpen === undefined) setUncontrolledOpen(nextOpen);
-    onOpenChange?.(nextOpen);
-  };
-
+export function AlertDialog({ children, onOpenChange, ...props }: AlertDialogProps) {
+  const { popupRef, handleOpenChange } = useModalRoot(onOpenChange);
   return (
-    <AlertDialogContext.Provider
-      value={{
-        open,
-        setOpen,
-        titleId: `${generatedId}-title`,
-        descriptionId: `${generatedId}-description`,
-        triggerRef,
-      }}
-    >
-      {children}
-    </AlertDialogContext.Provider>
+    <ModalPopupContext.Provider value={popupRef}>
+      <AlertDialogPrimitive.Root {...props} onOpenChange={handleOpenChange}>
+        {children}
+      </AlertDialogPrimitive.Root>
+    </ModalPopupContext.Provider>
   );
 }
 
-export const AlertDialogTrigger = Trigger;
-function Trigger({
+export function AlertDialogTrigger({
   asChild = false,
+  children,
   onClick,
   ...props
 }: ComponentProps<"button"> & { asChild?: boolean }) {
-  const context = useAlertDialogContext();
-  const Component = asChild ? Slot : "button";
-  return (
-    <Component
-      type="button"
-      {...props}
-      ref={context.triggerRef as never}
-      onClick={(event: React.MouseEvent<HTMLElement>) => {
-        onClick?.(event as never);
-        if (!event.defaultPrevented) context.setOpen(true);
-      }}
-    />
-  );
+  return <AlertDialogPrimitive.Trigger {...props} {...getPressProps(asChild, children, onClick)} />;
 }
 
+/** Keeps the composition of consumers. `AlertDialogContent` has its own portal. */
 export function AlertDialogPortal({ children }: { children: ReactNode }) {
   return children;
 }
 
+/** Keeps the composition of consumers. `AlertDialogContent` has its own overlay. */
 export function AlertDialogOverlay({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
@@ -102,131 +57,69 @@ export function AlertDialogOverlay({ className, ...props }: ComponentProps<"div"
   );
 }
 
-export type AlertDialogContentProps = Omit<ComponentProps<"dialog">, "open" | "onClose"> & {
-  onCloseAutoFocus?: (event: { preventDefault: () => void }) => void;
-  onOpenAutoFocus?: (event: { preventDefault: () => void }) => void;
+export type AlertDialogContentProps = ComponentProps<"div"> & {
+  onCloseAutoFocus?: AutoFocusHandler;
+  onOpenAutoFocus?: AutoFocusHandler;
 };
 
 export function AlertDialogContent({
   className,
-  children,
   onCloseAutoFocus,
   onOpenAutoFocus,
-  onCancel,
-  onKeyDown,
+  ref,
   ...props
 }: AlertDialogContentProps) {
-  const context = useAlertDialogContext();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const wasOpen = useRef(false);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (context.open && !dialog.open) {
-      if (typeof dialog.showModal === "function") dialog.showModal();
-      else dialog.setAttribute("open", "");
-      wasOpen.current = true;
-      const event = {
-        defaultPrevented: false,
-        preventDefault() {
-          this.defaultPrevented = true;
-        },
-      };
-      onOpenAutoFocus?.(event);
-      if (!event.defaultPrevented) {
-        const safeAction = dialog.querySelector<HTMLElement>("[data-alert-dialog-cancel]");
-        const firstFocusable = dialog.querySelector<HTMLElement>(
-          'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        );
-        (safeAction ?? firstFocusable ?? dialog).focus();
-      }
-    } else if (!context.open && dialog.open) {
-      if (typeof dialog.close === "function") dialog.close();
-      else dialog.removeAttribute("open");
-    }
-  }, [context.open, onOpenAutoFocus]);
-
-  useEffect(() => {
-    if (context.open || !wasOpen.current) return;
-    wasOpen.current = false;
-    const event = {
-      defaultPrevented: false,
-      preventDefault() {
-        this.defaultPrevented = true;
-      },
-    };
-    onCloseAutoFocus?.(event);
-    if (!event.defaultPrevented) context.triggerRef.current?.focus();
-  }, [context.open, context.triggerRef, onCloseAutoFocus]);
-
+  const popup = useContext(ModalPopupContext);
   return (
-    <dialog
-      ref={dialogRef}
-      data-slot="alert-dialog-content"
-      data-state={context.open ? "open" : "closed"}
-      role="alertdialog"
-      aria-labelledby={context.titleId}
-      aria-describedby={context.descriptionId}
-      aria-modal="true"
-      className={cn(
-        "m-auto hidden open:grid gap-4 max-h-[calc(100dvh-2rem)] overflow-y-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-border bg-surface p-6 text-foreground shadow-lg backdrop:bg-black/70",
-        className,
-      )}
-      onCancel={(event) => {
-        onCancel?.(event);
-        if (!event.defaultPrevented) {
-          event.preventDefault();
-          context.setOpen(false);
+    <AlertDialogPrimitive.Portal>
+      <AlertDialogPrimitive.Backdrop
+        data-slot="alert-dialog-backdrop"
+        className={modalOverlayClassName}
+      />
+      <AlertDialogPrimitive.Popup
+        ref={useModalPopupRef(ref)}
+        data-slot="alert-dialog-content"
+        // The safe action gets the focus first.
+        initialFocus={() =>
+          !isFocusPrevented(onOpenAutoFocus) &&
+          (popup?.current?.querySelector<HTMLElement>("[data-alert-dialog-cancel]") ?? true)
         }
-      }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event);
-        if (!event.defaultPrevented && event.key === "Escape") {
-          event.preventDefault();
-          context.setOpen(false);
-        }
-      }}
-      {...props}
-    >
-      {children}
-    </dialog>
+        finalFocus={() => !isFocusPrevented(onCloseAutoFocus)}
+        className={cn(
+          "fixed inset-0 z-50 m-auto grid h-fit gap-4 max-h-[calc(100dvh-2rem)] overflow-y-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-border bg-surface p-6 text-foreground shadow-lg outline-none",
+          className,
+        )}
+        {...props}
+      />
+    </AlertDialogPrimitive.Portal>
   );
 }
 
 export function AlertDialogAction({
   asChild = false,
+  children,
   onClick,
   ...props
 }: ComponentProps<"button"> & { asChild?: boolean }) {
   return (
-    <DialogAction data-alert-dialog-action="true" asChild={asChild} onClick={onClick} {...props} />
+    <AlertDialogPrimitive.Close
+      data-alert-dialog-action="true"
+      {...props}
+      {...getPressProps(asChild, children, onClick)}
+    />
   );
 }
 export function AlertDialogCancel({
   asChild = false,
+  children,
   onClick,
   ...props
 }: ComponentProps<"button"> & { asChild?: boolean }) {
   return (
-    <DialogAction data-alert-dialog-cancel="true" asChild={asChild} onClick={onClick} {...props} />
-  );
-}
-function DialogAction({
-  asChild,
-  onClick,
-  ...props
-}: ComponentProps<"button"> & { asChild: boolean }) {
-  const context = useAlertDialogContext();
-  const Component = asChild ? Slot : "button";
-  return (
-    <Component
-      type="button"
+    <AlertDialogPrimitive.Close
+      data-alert-dialog-cancel="true"
       {...props}
-      onClick={(event: React.MouseEvent<HTMLElement>) => {
-        onClick?.(event as never);
-        if (!event.defaultPrevented) context.setOpen(false);
-      }}
+      {...getPressProps(asChild, children, onClick)}
     />
   );
 }
@@ -243,22 +136,18 @@ export function AlertDialogFooter({ className, ...props }: ComponentProps<"div">
     />
   );
 }
-export function AlertDialogTitle({ className, id, ...props }: ComponentProps<"h2">) {
-  const context = useAlertDialogContext();
+export function AlertDialogTitle({ className, ...props }: ComponentProps<"h2">) {
   return (
-    <h2
-      id={id ?? context.titleId}
+    <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
       className={cn("fd-text-card", className)}
       {...props}
     />
   );
 }
-export function AlertDialogDescription({ className, id, ...props }: ComponentProps<"p">) {
-  const context = useAlertDialogContext();
+export function AlertDialogDescription({ className, ...props }: ComponentProps<"p">) {
   return (
-    <p
-      id={id ?? context.descriptionId}
+    <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
       className={cn("text-sm text-muted-foreground", className)}
       {...props}

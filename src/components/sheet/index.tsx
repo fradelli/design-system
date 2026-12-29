@@ -1,33 +1,16 @@
 "use client";
 
+import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { XIcon } from "@phosphor-icons/react/X";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
-import { Slot } from "../../lib/slot.js";
-
-type SheetContextValue = {
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  triggerRef: React.RefObject<HTMLElement | null>;
-  titleId: string;
-  descriptionId: string;
-};
-const SheetContext = createContext<SheetContextValue | null>(null);
-
-function useSheetContext() {
-  const value = useContext(SheetContext);
-  if (!value) throw new Error("Sheet parts must be rendered inside Sheet.");
-  return value;
-}
+import {
+  getPressProps,
+  modalOverlayClassName,
+  ModalPopupContext,
+  useModalPopupRef,
+  useModalRoot,
+} from "../../lib/overlay.js";
 
 export type SheetProps = Readonly<{
   children: ReactNode;
@@ -36,77 +19,41 @@ export type SheetProps = Readonly<{
   onOpenChange?: (open: boolean) => void;
 }>;
 
-export function Sheet({
-  children,
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-}: SheetProps) {
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-  const open = controlledOpen ?? uncontrolledOpen;
-  const triggerRef = useRef<HTMLElement>(null);
-  const generatedId = useId();
-  const setOpen = (nextOpen: boolean) => {
-    if (controlledOpen === undefined) setUncontrolledOpen(nextOpen);
-    onOpenChange?.(nextOpen);
-  };
+/** A modal panel at an edge of the screen. A press outside does not close it, so a form in it is not lost. */
+export function Sheet({ children, onOpenChange, ...props }: SheetProps) {
+  const { popupRef, handleOpenChange } = useModalRoot(onOpenChange);
   return (
-    <SheetContext.Provider
-      value={{
-        open,
-        setOpen,
-        triggerRef,
-        titleId: `${generatedId}-title`,
-        descriptionId: `${generatedId}-description`,
-      }}
-    >
-      {children}
-    </SheetContext.Provider>
+    <ModalPopupContext.Provider value={popupRef}>
+      <DialogPrimitive.Root {...props} disablePointerDismissal onOpenChange={handleOpenChange}>
+        {children}
+      </DialogPrimitive.Root>
+    </ModalPopupContext.Provider>
   );
 }
 
 export function SheetTrigger({
   asChild = false,
+  children,
   onClick,
   ...props
 }: ComponentProps<"button"> & { asChild?: boolean }) {
-  const context = useSheetContext();
-  const Component = asChild ? Slot : "button";
-  return (
-    <Component
-      type="button"
-      {...props}
-      ref={context.triggerRef as never}
-      onClick={(event: React.MouseEvent<HTMLElement>) => {
-        onClick?.(event as never);
-        if (!event.defaultPrevented) context.setOpen(true);
-      }}
-    />
-  );
+  return <DialogPrimitive.Trigger {...props} {...getPressProps(asChild, children, onClick)} />;
 }
 
 export function SheetClose({
   asChild = false,
+  children,
   onClick,
   ...props
 }: ComponentProps<"button"> & { asChild?: boolean }) {
-  const context = useSheetContext();
-  const Component = asChild ? Slot : "button";
-  return (
-    <Component
-      type="button"
-      {...props}
-      onClick={(event: React.MouseEvent<HTMLElement>) => {
-        onClick?.(event as never);
-        if (!event.defaultPrevented) context.setOpen(false);
-      }}
-    />
-  );
+  return <DialogPrimitive.Close {...props} {...getPressProps(asChild, children, onClick)} />;
 }
 
+/** Keeps the composition of consumers. `SheetContent` has its own portal. */
 export function SheetPortal({ children }: { children: ReactNode }) {
   return children;
 }
+/** Keeps the composition of consumers. `SheetContent` has its own overlay. */
 export function SheetOverlay(_props: ComponentProps<"div">) {
   void _props;
   return null;
@@ -119,7 +66,7 @@ const sideClasses = {
   left: "inset-y-0 left-0 right-auto h-dvh w-3/4 max-w-sm border-r",
 } as const;
 
-export type SheetContentProps = Omit<ComponentProps<"dialog">, "open" | "onClose"> & {
+export type SheetContentProps = ComponentProps<"div"> & {
   side?: keyof typeof sideClasses;
   closeLabel: string;
   showCloseButton?: boolean;
@@ -131,78 +78,35 @@ export function SheetContent({
   side = "right",
   closeLabel,
   showCloseButton = true,
-  onCancel,
-  onKeyDown,
+  ref,
   ...props
 }: SheetContentProps) {
-  const context = useSheetContext();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const wasOpen = useRef(false);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (context.open && !dialog.open) {
-      if (typeof dialog.showModal === "function") dialog.showModal();
-      else dialog.setAttribute("open", "");
-      const initialFocus = dialog.querySelector<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-      (initialFocus ?? dialog).focus();
-      wasOpen.current = true;
-    } else if (!context.open && dialog.open) {
-      if (typeof dialog.close === "function") dialog.close();
-      else dialog.removeAttribute("open");
-    }
-  }, [context.open]);
-
-  useEffect(() => {
-    if (context.open || !wasOpen.current) return;
-    wasOpen.current = false;
-    context.triggerRef.current?.focus();
-  }, [context.open, context.triggerRef]);
-
   return (
-    <dialog
-      ref={dialogRef}
-      data-slot="sheet-content"
-      data-side={side}
-      data-close-button={showCloseButton || undefined}
-      data-state={context.open ? "open" : "closed"}
-      aria-labelledby={context.titleId}
-      aria-describedby={context.descriptionId}
-      aria-modal="true"
-      className={cn(
-        "fixed m-0 hidden open:flex max-h-dvh overflow-y-auto flex-col gap-4 border-border bg-surface p-6 text-foreground shadow-lg backdrop:bg-black/70",
-        sideClasses[side],
-        className,
-      )}
-      onCancel={(event) => {
-        onCancel?.(event);
-        if (!event.defaultPrevented) {
-          event.preventDefault();
-          context.setOpen(false);
-        }
-      }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event);
-        if (!event.defaultPrevented && event.key === "Escape") {
-          event.preventDefault();
-          context.setOpen(false);
-        }
-      }}
-      {...props}
-    >
-      {children}
-      {showCloseButton ? (
-        <SheetClose
-          aria-label={closeLabel}
-          className="fd-focus-managed absolute top-3 right-3 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:pointer-events-none"
-        >
-          <XIcon aria-hidden="true" className="size-4" />
-        </SheetClose>
-      ) : null}
-    </dialog>
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Backdrop data-slot="sheet-overlay" className={modalOverlayClassName} />
+      <DialogPrimitive.Popup
+        ref={useModalPopupRef(ref)}
+        data-slot="sheet-content"
+        data-side={side}
+        data-close-button={showCloseButton || undefined}
+        className={cn(
+          "fixed z-50 flex max-h-dvh overflow-y-auto flex-col gap-4 border-border bg-surface p-6 text-foreground shadow-lg outline-none",
+          sideClasses[side],
+          className,
+        )}
+        {...props}
+      >
+        {children}
+        {showCloseButton ? (
+          <SheetClose
+            aria-label={closeLabel}
+            className="fd-focus-managed absolute top-3 right-3 inline-flex size-8 items-center justify-center rounded-md text-muted-foreground opacity-80 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:pointer-events-none"
+          >
+            <XIcon aria-hidden="true" className="size-4" />
+          </SheetClose>
+        ) : null}
+      </DialogPrimitive.Popup>
+    </DialogPrimitive.Portal>
   );
 }
 
@@ -221,10 +125,8 @@ export function SheetFooter({ className, ...props }: ComponentProps<"div">) {
   );
 }
 export function SheetTitle({ className, ...props }: ComponentProps<"h2">) {
-  const context = useSheetContext();
   return (
-    <h2
-      id={props.id ?? context.titleId}
+    <DialogPrimitive.Title
       data-slot="sheet-title"
       className={cn("fd-text-card", className)}
       {...props}
@@ -232,10 +134,8 @@ export function SheetTitle({ className, ...props }: ComponentProps<"h2">) {
   );
 }
 export function SheetDescription({ className, ...props }: ComponentProps<"p">) {
-  const context = useSheetContext();
   return (
-    <p
-      id={props.id ?? context.descriptionId}
+    <DialogPrimitive.Description
       data-slot="sheet-description"
       className={cn("text-sm text-muted-foreground", className)}
       {...props}
