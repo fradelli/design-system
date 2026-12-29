@@ -2,6 +2,8 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   type ComponentProps,
@@ -88,6 +90,29 @@ export function useModalPopupRef(ref: Ref<HTMLDivElement> | undefined) {
     },
     [popupRef, ref],
   );
+}
+
+/**
+ * Base UI gives the focus back only to an HTML element. This also gives it back to a link or another part of a drawing
+ * that opened the modal, unless the application moved the focus to another place.
+ */
+export function SvgOpenerFocus() {
+  const openerRef = useRef<Element | null>(null);
+  // Before Base UI moves the focus into the modal.
+  useLayoutEffect(() => {
+    openerRef.current = document.activeElement;
+  }, []);
+  // After React removes the modal, which leaves the focus on the body.
+  useEffect(
+    () => () => {
+      const opener = openerRef.current;
+      if (opener instanceof SVGElement && document.activeElement === document.body) {
+        opener.focus({ preventScroll: true });
+      }
+    },
+    [],
+  );
+  return null;
 }
 
 /** Closes the modal around it. With `asChild` it can be a link, which keeps its role. */
