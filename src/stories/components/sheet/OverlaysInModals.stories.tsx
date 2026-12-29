@@ -1,5 +1,5 @@
 import { StrictMode, useState, type MouseEvent } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   AlertDialog,
@@ -311,7 +311,8 @@ export const FromDrawing: Story = {
     ] as const) {
       const link = within(canvasElement).getByRole("link", { name });
       link.focus();
-      await userEvent.keyboard("{Enter}");
+      // `userEvent` does not turn Enter into a click on an SVG link, as a browser does.
+      await fireEvent.click(link);
       const modal = await page.findByRole(role, { name });
       await waitFor(() => expect(modal).toContainElement(document.activeElement as HTMLElement));
       await userEvent.keyboard("{Escape}");
