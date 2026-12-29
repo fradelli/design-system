@@ -99,10 +99,10 @@ async function drag(from: Element, to: Point, pointerType: "mouse" | "touch", ho
   const doc = from.ownerDocument;
   const start = centerOf(from);
   const pointer = { pointerId: 1, pointerType, isPrimary: true, button: 0, buttons: 1 };
-  fireEvent.pointerDown(from, { ...pointer, ...start });
+  await fireEvent.pointerDown(from, { ...pointer, ...start });
   await pause(holdMs);
   for (let step = 1; step <= 8; step++) {
-    fireEvent.pointerMove(doc, {
+    await fireEvent.pointerMove(doc, {
       ...pointer,
       clientX: start.clientX + ((to.clientX - start.clientX) * step) / 8,
       clientY: start.clientY + ((to.clientY - start.clientY) * step) / 8,
@@ -122,14 +122,16 @@ export const Mouse: Story = {
     const { clientX, clientY } = centerOf(text());
 
     // Less than 6 px is still a press.
-    (await drag(text(), { clientX: clientX + 4, clientY }, "mouse"))();
+    await (
+      await drag(text(), { clientX: clientX + 4, clientY }, "mouse")
+    )();
     await expect(item()).not.toHaveAttribute("data-held");
 
     // A control inside the item keeps its own press.
     const open = canvas.getByRole("button", { name: "Open" });
     const releaseOpen = await drag(open, centerOf(canvas.getByLabelText("Done")), "mouse");
     await expect(item()).not.toHaveAttribute("data-held");
-    releaseOpen();
+    await releaseOpen();
     await userEvent.click(open);
     await expect(args.onAction).toHaveBeenCalledTimes(1);
 
@@ -138,7 +140,7 @@ export const Mouse: Story = {
     await waitFor(() =>
       expect(canvas.getByLabelText("Done")).toHaveAttribute("data-target", "true"),
     );
-    release();
+    await release();
     await waitFor(() => expect(canvas.getByLabelText("Done")).toContainElement(item()));
   },
 };
@@ -151,12 +153,14 @@ export const Touch: Story = {
     const done = canvas.getByLabelText("Done");
 
     // A swipe scrolls the page, so it does not hold the item.
-    (await drag(text(), centerOf(done), "touch"))();
+    await (
+      await drag(text(), centerOf(done), "touch")
+    )();
     await expect(canvas.getByLabelText("Ready")).toContainElement(item());
 
     const release = await drag(text(), centerOf(done), "touch", 300);
     await waitFor(() => expect(item()).toHaveAttribute("data-held", "pointer"));
-    release();
+    await release();
     await waitFor(() => expect(done).toContainElement(item()));
   },
 };
