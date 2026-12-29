@@ -106,8 +106,9 @@ export function AlertDialogContent({
           // React runs the effects twice in development, so this also runs while the dialog opens.
           if (popupRef?.current?.hasAttribute("data-open")) return true;
           // The handler starts with the focus on the opener, so preventing the default keeps it there.
-          if (onCloseAutoFocus && openerRef.current instanceof HTMLElement)
-            openerRef.current.focus();
+          const opener = openerRef.current;
+          if (onCloseAutoFocus && (opener instanceof HTMLElement || opener instanceof SVGElement))
+            opener.focus();
           return !isFocusPrevented(onCloseAutoFocus);
         }}
         className={cn(
