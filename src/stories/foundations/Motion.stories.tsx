@@ -58,15 +58,19 @@ export const OpenAndClose: Story = {
 
     await userEvent.click(canvas.getByRole("button", { name: "Open question" }));
     const dialog = await page.findByRole("dialog", { name: "Question" });
-    await expect(getMotion(dialog)).toBe("enter");
+    // On a small screen the dialog is a bottom panel, with the motion of a sheet.
+    await expect(["enter", "fradelli-sheet-enter-bottom"]).toContain(getMotion(dialog));
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
 
     await userEvent.click(canvas.getByRole("button", { name: "Actions" }));
     const menu = await page.findByRole("menu");
     await expect(getMotion(menu)).toBe("enter");
+    const closing: string[] = [];
+    menu.addEventListener("animationstart", (event) => closing.push(event.animationName));
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(menu).not.toBeInTheDocument());
+    await expect(closing).toContain("exit");
 
     await userEvent.click(canvas.getByRole("button", { name: "Details" }));
     const panel = await canvas.findByRole("region", { name: "Details" });
