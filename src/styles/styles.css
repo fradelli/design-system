@@ -1,10 +1,15 @@
 @import "./tokens.generated.css" layer(fradelli-ui.tokens);
+/* Defines `animate-in`, `fade-in-0`, `animate-accordion-down`, and the other motion classes of the recipes. */
+@import "tw-animate-css";
 
 @layer fradelli-ui.tokens, fradelli-ui.base, fradelli-ui.components;
 
 :root {
   color-scheme: dark;
 }
+
+/* The package has only a dark theme, so `dark:` always applies. By default it follows the operating system. */
+@custom-variant dark (&);
 
 @theme inline {
   --font-heading: var(--font-figtree, var(--fd-font-family-sans));

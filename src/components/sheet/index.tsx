@@ -10,6 +10,7 @@ import {
   ModalActionsContext,
   ModalClose,
   ModalContext,
+  SvgOpenerFocus,
   useModalPopupRef,
   useModalRoot,
 } from "../../lib/overlay.js";
@@ -98,6 +99,7 @@ export function SheetContent({
         )}
         {...props}
       >
+        <SvgOpenerFocus />
         {children}
         {showCloseButton ? (
           <SheetClose
