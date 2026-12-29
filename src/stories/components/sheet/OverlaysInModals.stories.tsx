@@ -1,5 +1,5 @@
-import { StrictMode, useState } from "react";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { StrictMode, useState, type MouseEvent } from "react";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   AlertDialog,
@@ -246,5 +246,78 @@ export const DialogOverDialog: Story = {
     const { panel } = await checkSiblings(canvasElement);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(panel).not.toBeInTheDocument());
+  },
+};
+
+type Opened = "sheet" | "dialog" | "alert" | null;
+
+function ModalsFromDrawing() {
+  const [opened, setOpened] = useState<Opened>(null);
+  const close = () => setOpened(null);
+  const open = (name: Opened) => (event: MouseEvent) => {
+    event.preventDefault();
+    setOpened(name);
+  };
+  return (
+    <StrictMode>
+      <svg viewBox="0 0 300 40" width="300" height="40" className="fill-foreground text-sm">
+        <a href="#sheet" onClick={open("sheet")}>
+          <text x="0" y="24">
+            Panel
+          </text>
+        </a>
+        <a href="#dialog" onClick={open("dialog")}>
+          <text x="100" y="24">
+            Question
+          </text>
+        </a>
+        <a href="#alert" onClick={open("alert")}>
+          <text x="200" y="24">
+            Warning
+          </text>
+        </a>
+      </svg>
+      <Sheet open={opened === "sheet"} onOpenChange={close}>
+        <SheetContent closeLabel="Close panel">
+          <SheetTitle>Panel</SheetTitle>
+        </SheetContent>
+      </Sheet>
+      <Dialog open={opened === "dialog"} onOpenChange={close}>
+        <DialogContent closeLabel="Close question">
+          <DialogTitle>Question</DialogTitle>
+        </DialogContent>
+      </Dialog>
+      <AlertDialog open={opened === "alert"} onOpenChange={close}>
+        <AlertDialogContent>
+          <AlertDialogTitle>Warning</AlertDialogTitle>
+          <AlertDialogCancel asChild>
+            <Button variant="outline">Cancel</Button>
+          </AlertDialogCancel>
+        </AlertDialogContent>
+      </AlertDialog>
+    </StrictMode>
+  );
+}
+
+/** A link of a drawing is not an HTML element, and gets the focus back too. */
+export const FromDrawing: Story = {
+  render: () => <ModalsFromDrawing />,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    for (const [name, role] of [
+      ["Panel", "dialog"],
+      ["Question", "dialog"],
+      ["Warning", "alertdialog"],
+    ] as const) {
+      const link = within(canvasElement).getByRole("link", { name });
+      link.focus();
+      // `userEvent` does not turn Enter into a click on an SVG link, as a browser does.
+      await fireEvent.click(link);
+      const modal = await page.findByRole(role, { name });
+      await waitFor(() => expect(modal).toContainElement(document.activeElement as HTMLElement));
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(modal).not.toBeInTheDocument());
+      await waitFor(() => expect(link).toHaveFocus());
+    }
   },
 };
