@@ -174,9 +174,9 @@
   --fd-primitive-radius-full: 999px;
   --fd-primitive-focus-width: 2px;
   --fd-primitive-focus-offset: 2px;
-  --fd-primitive-motion-duration-fast: 120ms;
-  --fd-primitive-motion-duration-normal: 180ms;
-  --fd-primitive-motion-duration-slow: 240ms;
+  --fd-primitive-motion-duration-fast: 0.12s;
+  --fd-primitive-motion-duration-normal: 0.18s;
+  --fd-primitive-motion-duration-slow: 0.24s;
   --fd-primitive-motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --fd-surface-glass-blur: 12px;
   --fd-surface-glass-tooltip-blur: 4px;

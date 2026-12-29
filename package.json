@@ -264,7 +264,7 @@
     "build": "npm run clean && npm run tokens:check && npm run icons:check && tsc -p tsconfig.build.json && node scripts/copy-styles.mjs",
     "pack:check": "npm run build && node scripts/validate-package.mjs",
     "fixtures:check": "node scripts/test-package-fixtures.mjs",
-    "audit": "npm audit --audit-level=high",
+    "audit": "npm audit --audit-level=moderate",
     "ci": "npm run icons:check && npm run format:check && npm run lint && npm run typecheck && npm run test:unit && npm run tokens:check && npm run storybook:build && npm run test:storybook && npm run pack:check && npm run fixtures:check && npm run fixtures:next && npm run audit",
     "changeset": "changeset",
     "version": "changeset version && npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
@@ -308,7 +308,7 @@
     "@types/react-dom": "19.2.7",
     "@vitejs/plugin-react": "6.1.1",
     "@vitest/browser-playwright": "4.1.12",
-    "eslint": "10.10.0",
+    "eslint": "10.17.0",
     "globals": "17.12.0",
     "jsdom": "30.0.1",
     "playwright": "1.63.0",
@@ -318,12 +318,17 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "storybook": "10.6.4",
-    "style-dictionary": "5.5.3",
+    "style-dictionary": "5.8.1",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.70.0",
+    "typescript-eslint": "8.77.0",
     "vite": "8.3.7",
     "vitest": "4.1.12"
+  },
+  "overrides": {
+    "@joshwooding/vite-plugin-react-docgen-typescript": {
+      "glob": "14.0.6"
+    }
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
