@@ -8,6 +8,7 @@ import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { Button } from "../button/index.js";
+import { Dialog, DialogContent, DialogTitle } from "../dialog/index.js";
 import {
   Sheet,
   SheetClose,
@@ -72,5 +73,25 @@ describe("Sheet", () => {
     isPrevented = false;
     await user.click(screen.getByRole("link", { name: "Next" }));
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  });
+
+  it("closes from a dialog that is inside it", async () => {
+    const user = userEvent.setup();
+    render(
+      <Sheet defaultOpen>
+        <SheetContent closeLabel="Close panel">
+          <SheetTitle>Preferences</SheetTitle>
+          <Dialog defaultOpen>
+            <DialogContent closeLabel="Close question">
+              <DialogTitle>Discard?</DialogTitle>
+              <SheetClose>Discard and close</SheetClose>
+            </DialogContent>
+          </Dialog>
+        </SheetContent>
+      </Sheet>,
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Discard and close" }));
+    await waitFor(() => expect(screen.queryByText("Preferences")).not.toBeInTheDocument());
   });
 });
