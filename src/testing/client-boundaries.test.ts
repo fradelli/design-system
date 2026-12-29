@@ -20,6 +20,7 @@ const boundaries = new Map([
   ["src/components/dialog/index.tsx", true],
   ["src/components/select/index.tsx", true],
   ["src/components/dropdown-menu/index.tsx", true],
+  ["src/components/drag-and-drop/index.tsx", true],
   ["src/components/checkbox/index.tsx", true],
   ["src/components/native-select/index.tsx", false],
   ["src/components/collapsible/index.tsx", true],

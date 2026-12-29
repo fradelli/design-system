@@ -49,7 +49,8 @@ Confirmation.play = async ({ canvasElement }) => {
   const canvas = within(canvasElement);
   const trigger = canvas.getByRole("button", { name: "Remove item" });
   await userEvent.click(trigger);
-  const panel = canvas.getByRole("alertdialog");
+  const page = within(canvasElement.ownerDocument.body);
+  const panel = await page.findByRole("alertdialog");
   const header = panel.querySelector('[data-slot="alert-dialog-header"]')!;
   const footer = panel.querySelector('[data-slot="alert-dialog-footer"]')!;
   await waitFor(() =>
@@ -57,8 +58,9 @@ Confirmation.play = async ({ canvasElement }) => {
       footer.getBoundingClientRect().top - header.getBoundingClientRect().bottom,
     ).toBeGreaterThanOrEqual(15.99),
   );
-  await expect(canvas.getByRole("button", { name: "Cancel" })).toHaveFocus();
-  await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
-  await expect(getComputedStyle(panel).display).toBe("none");
-  await expect(trigger).toHaveFocus();
+  const cancel = page.getByRole("button", { name: "Cancel" });
+  await waitFor(() => expect(cancel).toHaveFocus());
+  await userEvent.click(cancel);
+  await waitFor(() => expect(page.queryByRole("alertdialog")).not.toBeInTheDocument());
+  await waitFor(() => expect(trigger).toHaveFocus());
 };

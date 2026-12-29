@@ -143,6 +143,10 @@
       "types": "./dist/components/collapsible/index.d.ts",
       "import": "./dist/components/collapsible/index.js"
     },
+    "./drag-and-drop": {
+      "types": "./dist/components/drag-and-drop/index.d.ts",
+      "import": "./dist/components/drag-and-drop/index.js"
+    },
     "./dropdown-menu": {
       "types": "./dist/components/dropdown-menu/index.d.ts",
       "import": "./dist/components/dropdown-menu/index.js"
@@ -272,13 +276,25 @@
     "fixtures:next": "node scripts/test-icon-next-fixture.mjs"
   },
   "peerDependencies": {
+    "@dnd-kit/dom": ">=0.5.4 <0.6",
+    "@dnd-kit/react": ">=0.5.4 <0.6",
     "react": ">=19.2.7 <20",
     "react-dom": ">=19.2.7 <20",
     "tailwindcss": ">=4.3.0 <5"
   },
+  "peerDependenciesMeta": {
+    "@dnd-kit/dom": {
+      "optional": true
+    },
+    "@dnd-kit/react": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
     "@changesets/cli": "3.0.2",
+    "@dnd-kit/dom": "0.5.4",
+    "@dnd-kit/react": "0.5.4",
     "@eslint/js": "10.0.1",
     "@storybook/addon-a11y": "10.6.4",
     "@storybook/addon-vitest": "10.6.4",

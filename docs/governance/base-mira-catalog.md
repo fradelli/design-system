@@ -8,7 +8,7 @@ The local Select candidate has source, an explicit export, packed modules and a 
 | ---------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | accordion        | Absent                            | Pending                                                                                                    |
 | alert            | Present                           | Existing implementation, compatibility review pending                                                      |
-| alert-dialog     | Present                           | Existing implementation, compatibility review pending                                                      |
+| alert-dialog     | Present                           | Base UI behavior with the existing look and API, see ADR 0011 |
 | aspect-ratio     | Absent                            | Pending                                                                                                    |
 | avatar           | Absent                            | Pending                                                                                                    |
 | badge            | Present                           | Existing implementation, compatibility review pending                                                      |
@@ -39,14 +39,14 @@ The local Select candidate has source, an explicit export, packed modules and a 
 | menubar          | Absent                            | Pending                                                                                                    |
 | navigation-menu  | Absent                            | Pending                                                                                                    |
 | pagination       | Absent                            | Pending                                                                                                    |
-| popover          | Present                           | Existing implementation, compatibility review pending                                                      |
+| popover          | Present                           | Base UI behavior with the existing look and API, see ADR 0011 |
 | progress         | Present                            | Official Base Mira recipe; `muted` mapped to `surface-interactive`; unit tests and Storybook added.                                                                                                           |
 | radio-group      | Present                           | Existing implementation, compatibility review pending                                                      |
 | resizable        | Absent                            | Pending                                                                                                    |
 | scroll-area      | Absent                            | Pending                                                                                                    |
 | select           | Present                           | Mira implementation, final acceptance pending                                                              |
 | separator        | Present                           | Existing implementation, compatibility review pending                                                      |
-| sheet            | Present                           | Existing implementation, compatibility review pending                                                      |
+| sheet            | Present                           | Base UI behavior with the existing look and API, see ADR 0011 |
 | sidebar          | Absent                            | Pending                                                                                                    |
 | skeleton         | Present                           | Existing implementation; component skeletons added, see "Loading skeletons". |
 | slider           | Absent                            | Pending                                                                                                    |

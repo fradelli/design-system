@@ -1,34 +1,24 @@
 "use client";
 
+import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import {
   createContext,
   useContext,
-  useEffect,
   useId,
   useRef,
-  useState,
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { createPortal } from "react-dom";
 import { cn } from "../../lib/cn.js";
-import { Slot } from "../../lib/slot.js";
+import { assignRef } from "../../lib/slot.js";
+import {
+  getTriggerProps,
+  isEscapePrevented,
+  isFocusPrevented,
+  type AutoFocusHandler,
+} from "../../lib/overlay.js";
 
-import { usePopoverPosition } from "./use-popover-position.js";
-
-type PopoverContextValue = {
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  triggerId: string;
-  triggerRef: React.RefObject<HTMLElement | null>;
-  contentRef: React.RefObject<HTMLDivElement | null>;
-};
-const PopoverContext = createContext<PopoverContextValue | null>(null);
-function usePopoverContext() {
-  const value = useContext(PopoverContext);
-  if (!value) throw new Error("Popover parts must be rendered inside Popover.Root.");
-  return value;
-}
+const PopoverTriggerIdContext = createContext<string | undefined>(undefined);
 
 export type PopoverRootProps = Readonly<{
   children: ReactNode;
@@ -36,50 +26,33 @@ export type PopoverRootProps = Readonly<{
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
 }>;
-function Root({
-  children,
-  open: controlledOpen,
-  defaultOpen = false,
-  onOpenChange,
-}: PopoverRootProps) {
-  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
-  const open = controlledOpen ?? uncontrolledOpen;
-  const triggerRef = useRef<HTMLElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const generatedId = useId();
-  const setOpen = (nextOpen: boolean) => {
-    if (controlledOpen === undefined) setUncontrolledOpen(nextOpen);
-    onOpenChange?.(nextOpen);
-  };
+function Root({ children, onOpenChange, ...props }: PopoverRootProps) {
   return (
-    <PopoverContext.Provider
-      value={{ open, setOpen, triggerId: `${generatedId}-trigger`, triggerRef, contentRef }}
-    >
-      {children}
-    </PopoverContext.Provider>
+    <PopoverTriggerIdContext.Provider value={useId()}>
+      <PopoverPrimitive.Root
+        {...props}
+        onOpenChange={(open, details) => {
+          if (!open && isEscapePrevented(details)) details.cancel();
+          else onOpenChange?.(open);
+        }}
+      >
+        {children}
+      </PopoverPrimitive.Root>
+    </PopoverTriggerIdContext.Provider>
   );
 }
 
 function Trigger({
   asChild = false,
+  children,
   onClick,
   ...props
 }: ComponentProps<"button"> & { asChild?: boolean }) {
-  const context = usePopoverContext();
-  const Component = asChild ? Slot : "button";
   return (
-    <Component
-      type="button"
-      id={context.triggerId}
-      aria-haspopup="dialog"
-      aria-expanded={context.open}
-      aria-controls={`${context.triggerId}-content`}
+    <PopoverPrimitive.Trigger
+      id={useContext(PopoverTriggerIdContext)}
       {...props}
-      ref={context.triggerRef as never}
-      onClick={(event: React.MouseEvent<HTMLElement>) => {
-        onClick?.(event as never);
-        if (!event.defaultPrevented) context.setOpen(!context.open);
-      }}
+      {...getTriggerProps(asChild, children, onClick)}
     />
   );
 }
@@ -89,112 +62,53 @@ export type PopoverContentProps = Omit<ComponentProps<"div">, "role"> & {
   align?: "start" | "center" | "end";
   sideOffset?: number;
   collisionPadding?: number;
-  onOpenAutoFocus?: (event: { preventDefault: () => void }) => void;
-  onCloseAutoFocus?: (event: { preventDefault: () => void }) => void;
+  onOpenAutoFocus?: AutoFocusHandler;
+  onCloseAutoFocus?: AutoFocusHandler;
 };
 
 function Content({
   className,
-  style,
   side = "bottom",
   align = "center",
   sideOffset = 4,
   collisionPadding = 8,
   onOpenAutoFocus,
   onCloseAutoFocus,
-  onKeyDown,
+  ref,
   ...props
 }: PopoverContentProps) {
-  const context = usePopoverContext();
-  const [mounted, setMounted] = useState(false);
-  const position = usePopoverPosition(
-    context.open && mounted,
-    context.triggerRef,
-    context.contentRef,
-    side,
-    align,
-    sideOffset,
-    collisionPadding,
+  const triggerId = useContext(PopoverTriggerIdContext);
+  const popupRef = useRef<HTMLDivElement | null>(null);
+  return (
+    <PopoverPrimitive.Portal>
+      <PopoverPrimitive.Positioner
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
+        className="isolate z-50"
+      >
+        <PopoverPrimitive.Popup
+          ref={(node) => {
+            popupRef.current = node;
+            assignRef(ref, node);
+          }}
+          data-slot="popover-content"
+          aria-labelledby={triggerId}
+          initialFocus={() => !isFocusPrevented(onOpenAutoFocus)}
+          // React runs the effects twice in development, so this also runs while the popover opens.
+          finalFocus={() =>
+            popupRef.current?.hasAttribute("data-open") || !isFocusPrevented(onCloseAutoFocus)
+          }
+          className={cn(
+            "max-h-(--available-height) max-w-(--available-width) min-w-0 overflow-y-auto break-words rounded-xl border border-border bg-surface p-4 text-sm leading-5 text-foreground shadow-md outline-none",
+            className,
+          )}
+          {...props}
+        />
+      </PopoverPrimitive.Positioner>
+    </PopoverPrimitive.Portal>
   );
-  const wasOpen = useRef(false);
-
-  useEffect(() => setMounted(true), []);
-  useEffect(() => {
-    if (!context.open || !mounted) return;
-    const trigger = context.triggerRef.current;
-    const content = context.contentRef.current;
-    if (!trigger || !content) return;
-    const event = {
-      defaultPrevented: false,
-      preventDefault() {
-        this.defaultPrevented = true;
-      },
-    };
-    onOpenAutoFocus?.(event);
-    if (!event.defaultPrevented) {
-      const firstFocusable = content.querySelector<HTMLElement>(
-        'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-      (firstFocusable ?? content).focus();
-    }
-    const closeFromOutside = (pointerEvent: PointerEvent) => {
-      const target = pointerEvent.target;
-      if (target instanceof Node && !content.contains(target) && !trigger.contains(target))
-        context.setOpen(false);
-    };
-    document.addEventListener("pointerdown", closeFromOutside);
-    return () => document.removeEventListener("pointerdown", closeFromOutside);
-  }, [context.open, mounted, side, align, sideOffset, collisionPadding, onOpenAutoFocus]);
-
-  useEffect(() => {
-    if (context.open || !wasOpen.current) return;
-    wasOpen.current = false;
-    const event = {
-      defaultPrevented: false,
-      preventDefault() {
-        this.defaultPrevented = true;
-      },
-    };
-    onCloseAutoFocus?.(event);
-    if (!event.defaultPrevented) context.triggerRef.current?.focus();
-  }, [context.open, context.triggerRef, onCloseAutoFocus]);
-
-  if (!mounted || !context.open) return null;
-  wasOpen.current = true;
-  const content = (
-    <div
-      ref={context.contentRef}
-      id={`${context.triggerId}-content`}
-      data-slot="popover-content"
-      data-side={position.side}
-      data-state="open"
-      role="dialog"
-      aria-labelledby={context.triggerId}
-      tabIndex={-1}
-      className={cn(
-        "z-50 min-w-0 overflow-y-auto break-words rounded-xl border border-border bg-surface p-4 text-sm leading-5 text-foreground shadow-md outline-none",
-        className,
-      )}
-      style={{
-        position: "fixed",
-        top: position.top,
-        left: position.left,
-        maxWidth: `calc(100vw - ${collisionPadding * 2}px)`,
-        maxHeight: `calc(100dvh - ${collisionPadding * 2}px)`,
-        ...style,
-      }}
-      onKeyDown={(event) => {
-        onKeyDown?.(event);
-        if (event.defaultPrevented) return;
-        if (event.key === "Escape") {
-          event.preventDefault();
-          context.setOpen(false);
-        }
-      }}
-      {...props}
-    />
-  );
-  return createPortal(content, document.body);
 }
 
 function Portal({ children }: { children: ReactNode }) {

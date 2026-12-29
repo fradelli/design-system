@@ -126,7 +126,7 @@ import { RadioGroup } from "@fradelli/ui/radio-group";
 import { cn } from "@fradelli/ui/cn";
 ```
 
-Available subpaths are `accordion`, `alert`, `alert-dialog`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `card`, `checkbox`, `cn`, `collapsible`, `color-swatch`, `combobox`, `context-menu`, `dialog`, `distribution-bar`, `dropdown-menu`, `empty`, `field`, `icons`, `info-button`, `input`, `input-group`, `item`, `kbd`, `label`, `loading-region`, `lucide-icons`, `native-select`, `navigation-item`, `pagination`, `pending-button`, `popover`, `progress`, `prose`, `radio-group`, `select`, `separator`, `sheet`, `skeleton`, `spinner`, `status-badge`, `status-indicator`, `switch`, `table`, `tabs`, `textarea`, `toast`, `toggle`, `toggle-group`, and `tooltip`. The root entry point intentionally stays empty to keep client and server boundaries separate.
+Available subpaths are `accordion`, `alert`, `alert-dialog`, `avatar`, `badge`, `breadcrumb`, `button`, `button-group`, `card`, `checkbox`, `cn`, `collapsible`, `color-swatch`, `combobox`, `context-menu`, `dialog`, `distribution-bar`, `drag-and-drop`, `dropdown-menu`, `empty`, `field`, `icons`, `info-button`, `input`, `input-group`, `item`, `kbd`, `label`, `loading-region`, `lucide-icons`, `native-select`, `navigation-item`, `pagination`, `pending-button`, `popover`, `progress`, `prose`, `radio-group`, `select`, `separator`, `sheet`, `skeleton`, `spinner`, `status-badge`, `status-indicator`, `switch`, `table`, `tabs`, `textarea`, `toast`, `toggle`, `toggle-group`, and `tooltip`. The root entry point intentionally stays empty to keep client and server boundaries separate.
 
 `NavigationItem` provides a link with a minimum touch target, visible focus, and native active state through `aria-current`. It does not determine routes, positioning, breakpoints, or copy. The app composes its own navigation and preserves its URL parameters.
 
@@ -165,6 +165,28 @@ import { TextSkeleton } from "@fradelli/ui/skeleton";
 - `ButtonSkeleton` and `BadgeSkeleton` take a known label as `children`, hide it, and match its exact width.
 - `CardSkeleton` and `ItemSkeleton` draw default content, or the skeletons passed as `children`. `TableRowSkeleton` takes one `TableCell` with a skeleton for each column. Everything inside them is hidden from assistive technology and cannot receive focus. To keep a title or a header readable, put skeletons inside the real component instead.
 - Skeletons are silent. The region around them announces the loading once, as above.
+
+### Drag and drop
+
+`@fradelli/ui/drag-and-drop` gives every product the same gestures and look. Install its two optional peers, `@dnd-kit/dom` and `@dnd-kit/react`, and use their hooks under `DragProvider`.
+
+```tsx
+import { DragOverlay } from "@dnd-kit/react";
+import { DragCopy, DragProvider } from "@fradelli/ui/drag-and-drop";
+
+<DragProvider messages={messages.drag} onDragEnd={saveDrop}>
+  {children}
+  <DragOverlay>
+    <DragCopy>{heldItem}</DragCopy>
+  </DragOverlay>
+</DragProvider>;
+```
+
+- A mouse holds an item after 6 px, a finger after 250 ms, and the keyboard with Space on the handle. Escape cancels.
+- `pointerArea="item"` lets a pointer hold the item anywhere. The default is the handle, or the item when it has no handle.
+- Fields, checkboxes, menus, and dialogs keep their own press. Mark any other control with `data-no-drag`.
+- `dragItemClassName` and `dropTargetClassName` style the held item and its target through `data-held` and `data-target`.
+- The product decides what a place means, what a drop saves, and another way to do the same without dragging.
 
 ### Icons
 

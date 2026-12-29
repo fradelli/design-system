@@ -3,12 +3,18 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "../../lib/cn.js";
+import { ModalContext, useModalPopupRef, useModalRoot } from "../../lib/overlay.js";
 
 import { Button } from "../button/index.js";
 import { XIcon } from "lucide-react";
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+function Dialog({ onOpenChange, ...props }: DialogPrimitive.Root.Props) {
+  const { modal, handleOpenChange } = useModalRoot(onOpenChange);
+  return (
+    <ModalContext.Provider value={modal}>
+      <DialogPrimitive.Root data-slot="dialog" {...props} onOpenChange={handleOpenChange} />
+    </ModalContext.Provider>
+  );
 }
 
 function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
@@ -54,12 +60,15 @@ function DialogContent({
   children,
   showCloseButton = true,
   closeLabel,
+  ref,
   ...props
 }: DialogContentProps) {
+  const popupRef = useModalPopupRef(ref);
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
+        ref={popupRef}
         data-slot="dialog-content"
         className={(state) =>
           cn(
