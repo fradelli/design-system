@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "../../lib/cn.js";
-import { ModalContext, useModalPopupRef, useModalRoot } from "../../lib/overlay.js";
+import { ModalContext, SvgOpenerFocus, useModalPopupRef, useModalRoot } from "../../lib/overlay.js";
 
 import { Button } from "../button/index.js";
 import { XIcon } from "lucide-react";
@@ -78,6 +78,7 @@ function DialogContent({
         }
         {...props}
       >
+        <SvgOpenerFocus />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close

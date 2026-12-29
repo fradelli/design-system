@@ -10,6 +10,7 @@ import {
   ModalActionsContext,
   ModalClose,
   ModalContext,
+  SvgOpenerFocus,
   useModalPopupRef,
   useModalRoot,
   type AutoFocusHandler,
@@ -74,6 +75,7 @@ export type AlertDialogContentProps = ComponentProps<"div"> & {
 
 export function AlertDialogContent({
   className,
+  children,
   onCloseAutoFocus,
   onOpenAutoFocus,
   ref,
@@ -113,7 +115,10 @@ export function AlertDialogContent({
           className,
         )}
         {...props}
-      />
+      >
+        <SvgOpenerFocus />
+        {children}
+      </AlertDialogPrimitive.Popup>
     </AlertDialogPrimitive.Portal>
   );
 }
