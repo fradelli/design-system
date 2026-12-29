@@ -8,6 +8,9 @@
   color-scheme: dark;
 }
 
+/* The package has only a dark theme, so `dark:` always applies. By default it follows the operating system. */
+@custom-variant dark (&);
+
 @theme inline {
   --font-heading: var(--font-figtree, var(--fd-font-family-sans));
   --color-background: var(--fd-color-background);
