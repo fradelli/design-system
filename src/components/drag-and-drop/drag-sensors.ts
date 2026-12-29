@@ -1,15 +1,20 @@
-import { KeyboardSensor, PointerActivationConstraints, PointerSensor } from "@dnd-kit/dom";
+import {
+  KeyboardSensor,
+  PointerActivationConstraints,
+  PointerSensor,
+  type Sensors,
+} from "@dnd-kit/dom";
 
 const IGNORED_TARGETS =
   '[data-no-drag],input,select,textarea,[role="checkbox"],[role="dialog"],[role="menu"]';
 
 /** Whether a press on this element must keep its own action instead of starting a drag. */
-export function keepsOwnPress(target: EventTarget | null) {
+function keepsOwnPress(target: EventTarget | null) {
   return target instanceof Element && target.closest(IGNORED_TARGETS) !== null;
 }
 
 /** A swipe on a touch screen must scroll, so a finger waits before it holds the item. */
-export function getActivationConstraints(pointerType: string) {
+function getActivationConstraints(pointerType: string) {
   return pointerType === "touch"
     ? [new PointerActivationConstraints.Delay({ value: 250, tolerance: 5 })]
     : [new PointerActivationConstraints.Distance({ value: 6 })];
@@ -18,7 +23,7 @@ export function getActivationConstraints(pointerType: string) {
 /** `item` lets a pointer hold the item anywhere, also when it has a handle for the keyboard. */
 export type DragPointerArea = "handle" | "item";
 
-function createSensors(pointerArea: DragPointerArea) {
+function createSensors(pointerArea: DragPointerArea): Sensors {
   return [
     PointerSensor.configure({
       ...(pointerArea === "item"
@@ -43,4 +48,7 @@ function createSensors(pointerArea: DragPointerArea) {
 }
 
 /** One list for each area: the library registers its sensors again when the list changes. */
-export const DRAG_SENSORS = { handle: createSensors("handle"), item: createSensors("item") };
+export const DRAG_SENSORS: Record<DragPointerArea, Sensors> = {
+  handle: createSensors("handle"),
+  item: createSensors("item"),
+};
