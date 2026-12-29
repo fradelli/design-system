@@ -51,14 +51,15 @@ export const Positions: Story = {
     const body = within(doc.body);
     for (const trigger of canvas.getAllByRole("button")) {
       await userEvent.click(trigger);
-      const panel = body.getByRole("dialog");
+      const panel = await body.findByRole("dialog");
       await waitFor(async () => {
         const box = panel.getBoundingClientRect();
         await expect(box.left).toBeGreaterThanOrEqual(7.5);
         await expect(box.right).toBeLessThanOrEqual(doc.documentElement.clientWidth - 7.5);
       });
       await userEvent.keyboard("{Escape}");
-      await expect(trigger).toHaveFocus();
+      await waitFor(() => expect(panel).not.toBeInTheDocument());
+      await waitFor(() => expect(trigger).toHaveFocus());
     }
   },
 };

@@ -167,7 +167,9 @@ export const Keyboard: Story = {
     const page = within(canvasElement.ownerDocument.body);
     const item = () => canvas.getByTestId("item");
     const handle = canvas.getByRole("button", { name: "Move the item" });
-    await expect(handle).toHaveAccessibleDescription("Press Space to pick up. Escape cancels.");
+    await waitFor(() =>
+      expect(handle).toHaveAccessibleDescription("Press Space to pick up. Escape cancels."),
+    );
 
     handle.focus();
     await userEvent.keyboard("[Space]");
