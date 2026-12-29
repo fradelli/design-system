@@ -11,6 +11,6 @@ Build `Sheet`, `AlertDialog`, and `Popover` on Base UI. `Select`, `Combobox`, `D
 - A test finds the content in `document.body`, not in the container of the component.
 - `PopoverContent` has `data-open` instead of `data-state`, and it closes when the focus leaves it.
 
-Escape also closes only the `Dialog` on top when two modals are not nested.
+In a `Dialog`, Escape also closes only the one on top when two modals are not nested, and does nothing after `preventDefault` in a key handler of the content.
 
 Add `@fradelli/ui/drag-and-drop`: `DragProvider`, `DragCopy`, `DRAG_TRANSITION`, `dragItemClassName`, and `dropTargetClassName`. It needs `@dnd-kit/dom` and `@dnd-kit/react`, which are optional peer dependencies.

@@ -57,6 +57,8 @@ type Modal = {
 };
 
 export const ModalContext = createContext<Modal | null>(null);
+/** Only for a modal whose close part is `ModalClose`, so a `Dialog` inside a `Sheet` does not take its place. */
+export const ModalActionsContext = createContext<Modal["actionsRef"] | null>(null);
 
 /**
  * Base UI closes every open modal on Escape when they are not nested in the React tree. Only the one on top may
@@ -94,7 +96,7 @@ export function ModalClose({
   onClick,
   ...props
 }: ComponentProps<"button"> & { asChild?: boolean }) {
-  const modal = useContext(ModalContext);
+  const actionsRef = useContext(ModalActionsContext);
   const Component = asChild ? Slot : "button";
   return (
     <Component
@@ -102,7 +104,7 @@ export function ModalClose({
       {...props}
       onClick={(event: MouseEvent<HTMLButtonElement>) => {
         onClick?.(event);
-        if (!event.defaultPrevented) modal?.actionsRef.current?.close();
+        if (!event.defaultPrevented) actionsRef?.current?.close();
       }}
     />
   );

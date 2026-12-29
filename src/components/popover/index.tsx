@@ -1,8 +1,16 @@
 "use client";
 
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
-import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { cn } from "../../lib/cn.js";
+import { assignRef } from "../../lib/slot.js";
 import {
   getTriggerProps,
   isEscapePrevented,
@@ -66,9 +74,11 @@ function Content({
   collisionPadding = 8,
   onOpenAutoFocus,
   onCloseAutoFocus,
+  ref,
   ...props
 }: PopoverContentProps) {
   const triggerId = useContext(PopoverTriggerIdContext);
+  const popupRef = useRef<HTMLDivElement | null>(null);
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
@@ -79,10 +89,17 @@ function Content({
         className="isolate z-50"
       >
         <PopoverPrimitive.Popup
+          ref={(node) => {
+            popupRef.current = node;
+            assignRef(ref, node);
+          }}
           data-slot="popover-content"
           aria-labelledby={triggerId}
           initialFocus={() => !isFocusPrevented(onOpenAutoFocus)}
-          finalFocus={() => !isFocusPrevented(onCloseAutoFocus)}
+          // React runs the effects twice in development, so this also runs while the popover opens.
+          finalFocus={() =>
+            popupRef.current?.hasAttribute("data-open") || !isFocusPrevented(onCloseAutoFocus)
+          }
           className={cn(
             "max-h-(--available-height) max-w-(--available-width) min-w-0 overflow-y-auto break-words rounded-xl border border-border bg-surface p-4 text-sm leading-5 text-foreground shadow-md outline-none",
             className,

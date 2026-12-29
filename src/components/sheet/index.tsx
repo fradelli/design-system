@@ -7,6 +7,7 @@ import { cn } from "../../lib/cn.js";
 import {
   getTriggerProps,
   modalBackdropClassName,
+  ModalActionsContext,
   ModalClose,
   ModalContext,
   useModalPopupRef,
@@ -25,14 +26,16 @@ export function Sheet({ children, onOpenChange, ...props }: SheetProps) {
   const { modal, handleOpenChange } = useModalRoot(onOpenChange && ((open) => onOpenChange(open)));
   return (
     <ModalContext.Provider value={modal}>
-      <DialogPrimitive.Root
-        {...props}
-        actionsRef={modal.actionsRef}
-        disablePointerDismissal
-        onOpenChange={handleOpenChange}
-      >
-        {children}
-      </DialogPrimitive.Root>
+      <ModalActionsContext.Provider value={modal.actionsRef}>
+        <DialogPrimitive.Root
+          {...props}
+          actionsRef={modal.actionsRef}
+          disablePointerDismissal
+          onOpenChange={handleOpenChange}
+        >
+          {children}
+        </DialogPrimitive.Root>
+      </ModalActionsContext.Provider>
     </ModalContext.Provider>
   );
 }

@@ -7,6 +7,7 @@ import {
   getTriggerProps,
   isFocusPrevented,
   modalBackdropClassName,
+  ModalActionsContext,
   ModalClose,
   ModalContext,
   useModalPopupRef,
@@ -25,13 +26,15 @@ export function AlertDialog({ children, onOpenChange, ...props }: AlertDialogPro
   const { modal, handleOpenChange } = useModalRoot(onOpenChange && ((open) => onOpenChange(open)));
   return (
     <ModalContext.Provider value={modal}>
-      <AlertDialogPrimitive.Root
-        {...props}
-        actionsRef={modal.actionsRef}
-        onOpenChange={handleOpenChange}
-      >
-        {children}
-      </AlertDialogPrimitive.Root>
+      <ModalActionsContext.Provider value={modal.actionsRef}>
+        <AlertDialogPrimitive.Root
+          {...props}
+          actionsRef={modal.actionsRef}
+          onOpenChange={handleOpenChange}
+        >
+          {children}
+        </AlertDialogPrimitive.Root>
+      </ModalActionsContext.Provider>
     </ModalContext.Provider>
   );
 }
@@ -88,7 +91,9 @@ export function AlertDialogContent({
         ref={useModalPopupRef(ref)}
         data-slot="alert-dialog-content"
         initialFocus={() => {
-          openerRef.current = document.activeElement;
+          const opener = document.activeElement;
+          // A child with `autoFocus` already has the focus.
+          openerRef.current = popupRef?.current?.contains(opener) ? null : opener;
           if (isFocusPrevented(onOpenAutoFocus)) return false;
           // The safe action gets the focus first.
           return (
