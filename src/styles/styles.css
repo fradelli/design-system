@@ -304,6 +304,12 @@
     animation-name: fradelli-sheet-enter-bottom;
   }
 
+  [data-slot="alert-dialog-backdrop"],
+  [data-slot="sheet-backdrop"] {
+    animation: fradelli-backdrop-enter var(--fd-motion-duration-normal)
+      var(--fd-motion-easing-standard) both;
+  }
+
   [data-slot="popover-content"] {
     animation: fradelli-popover-enter var(--fd-motion-duration-fast)
       var(--fd-motion-easing-standard) both;
@@ -364,6 +370,15 @@
     }
   }
 
+  @keyframes fradelli-backdrop-enter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
   @keyframes fradelli-popover-enter {
     from {
       opacity: 0;
@@ -376,7 +391,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    [data-slot="alert-dialog-backdrop"],
     [data-slot="alert-dialog-content"],
+    [data-slot="sheet-backdrop"],
     [data-slot="sheet-content"],
     [data-slot="popover-content"] {
       animation: none !important;

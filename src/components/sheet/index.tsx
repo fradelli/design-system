@@ -5,9 +5,10 @@ import { XIcon } from "@phosphor-icons/react/X";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
 import {
-  getPressProps,
-  modalOverlayClassName,
-  ModalPopupContext,
+  getTriggerProps,
+  modalBackdropClassName,
+  ModalClose,
+  ModalContext,
   useModalPopupRef,
   useModalRoot,
 } from "../../lib/overlay.js";
@@ -21,13 +22,18 @@ export type SheetProps = Readonly<{
 
 /** A modal panel at an edge of the screen. A press outside does not close it, so a form in it is not lost. */
 export function Sheet({ children, onOpenChange, ...props }: SheetProps) {
-  const { popupRef, handleOpenChange } = useModalRoot(onOpenChange);
+  const { modal, handleOpenChange } = useModalRoot(onOpenChange && ((open) => onOpenChange(open)));
   return (
-    <ModalPopupContext.Provider value={popupRef}>
-      <DialogPrimitive.Root {...props} disablePointerDismissal onOpenChange={handleOpenChange}>
+    <ModalContext.Provider value={modal}>
+      <DialogPrimitive.Root
+        {...props}
+        actionsRef={modal.actionsRef}
+        disablePointerDismissal
+        onOpenChange={handleOpenChange}
+      >
         {children}
       </DialogPrimitive.Root>
-    </ModalPopupContext.Provider>
+    </ModalContext.Provider>
   );
 }
 
@@ -37,17 +43,10 @@ export function SheetTrigger({
   onClick,
   ...props
 }: ComponentProps<"button"> & { asChild?: boolean }) {
-  return <DialogPrimitive.Trigger {...props} {...getPressProps(asChild, children, onClick)} />;
+  return <DialogPrimitive.Trigger {...props} {...getTriggerProps(asChild, children, onClick)} />;
 }
 
-export function SheetClose({
-  asChild = false,
-  children,
-  onClick,
-  ...props
-}: ComponentProps<"button"> & { asChild?: boolean }) {
-  return <DialogPrimitive.Close {...props} {...getPressProps(asChild, children, onClick)} />;
-}
+export const SheetClose = ModalClose;
 
 /** Keeps the composition of consumers. `SheetContent` has its own portal. */
 export function SheetPortal({ children }: { children: ReactNode }) {
@@ -83,7 +82,7 @@ export function SheetContent({
 }: SheetContentProps) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Backdrop data-slot="sheet-overlay" className={modalOverlayClassName} />
+      <DialogPrimitive.Backdrop data-slot="sheet-backdrop" className={modalBackdropClassName} />
       <DialogPrimitive.Popup
         ref={useModalPopupRef(ref)}
         data-slot="sheet-content"

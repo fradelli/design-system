@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from "react";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { StrictMode, useState } from "react";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   AlertDialog,
@@ -10,6 +10,12 @@ import {
   AlertDialogTrigger,
 } from "../../../components/alert-dialog/index.js";
 import { Button } from "../../../components/button/index.js";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "../../../components/dialog/index.js";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,6 +32,7 @@ import {
 } from "../../../components/select/index.js";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
   SheetTitle,
@@ -159,47 +166,84 @@ export const InAlertDialog: Story = {
   play: ({ canvasElement }) => checkControls(canvasElement, "alertdialog"),
 };
 
-function SiblingModals({ children }: { children?: ReactNode }) {
+const onCloseAutoFocus = fn((event: { preventDefault: () => void }) => event.preventDefault());
+
+function SiblingModals({ base }: { base: "sheet" | "dialog" }) {
   const [isConfirming, setIsConfirming] = useState(false);
+  const finish = <Button onClick={() => setIsConfirming(true)}>Finish</Button>;
   return (
-    <>
-      <Sheet>
-        <SheetTrigger asChild>
-          <Button>Open panel</Button>
-        </SheetTrigger>
-        <SheetContent closeLabel="Close panel">
-          <SheetTitle>Item</SheetTitle>
-          <Button onClick={() => setIsConfirming(true)}>Finish</Button>
-          {children}
-        </SheetContent>
-      </Sheet>
+    <StrictMode>
+      {base === "sheet" ? (
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button>Open panel</Button>
+          </SheetTrigger>
+          <SheetContent closeLabel="Close panel">
+            <SheetTitle>Item</SheetTitle>
+            {finish}
+            <SheetClose asChild>
+              <a href="#item">Go to the item</a>
+            </SheetClose>
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <Dialog>
+          <DialogTrigger render={<Button />}>Open panel</DialogTrigger>
+          <DialogContent closeLabel="Close panel">
+            <DialogTitle>Item</DialogTitle>
+            {finish}
+          </DialogContent>
+        </Dialog>
+      )}
       <AlertDialog open={isConfirming} onOpenChange={setIsConfirming}>
-        <AlertDialogContent>
+        <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
           <AlertDialogTitle>Finish the item?</AlertDialogTitle>
           <AlertDialogCancel asChild>
             <Button variant="outline">Cancel</Button>
           </AlertDialogCancel>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </StrictMode>
   );
+}
+
+async function checkSiblings(canvasElement: HTMLElement) {
+  onCloseAutoFocus.mockClear();
+  const page = within(canvasElement.ownerDocument.body);
+  await userEvent.click(within(canvasElement).getByRole("button", { name: "Open panel" }));
+  const panel = await page.findByRole("dialog", { name: "Item" });
+  const finish = within(panel).getByRole("button", { name: "Finish" });
+  await userEvent.click(finish);
+  await page.findByRole("alertdialog", { name: "Finish the item?" });
+  await waitFor(() => expect(page.getByRole("button", { name: "Cancel" })).toHaveFocus());
+  await expect(onCloseAutoFocus).not.toHaveBeenCalled();
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(page.queryByRole("alertdialog")).not.toBeInTheDocument());
+  await expect(panel).toBeVisible();
+  // Preventing the default keeps the focus on the opener, as a native dialog did.
+  await waitFor(() => expect(finish).toHaveFocus());
+  await expect(onCloseAutoFocus).toHaveBeenCalledTimes(1);
+  return { page, panel };
 }
 
 /** The dialog is not inside the panel in the React tree, as when a provider of the page asks for a confirmation. */
 export const DialogOverSheet: Story = {
-  render: () => <SiblingModals />,
+  render: () => <SiblingModals base="sheet" />,
   play: async ({ canvasElement }) => {
-    const page = within(canvasElement.ownerDocument.body);
-    await userEvent.click(within(canvasElement).getByRole("button", { name: "Open panel" }));
-    const panel = await page.findByRole("dialog", { name: "Item" });
-    const finish = within(panel).getByRole("button", { name: "Finish" });
-    await userEvent.click(finish);
-    await page.findByRole("alertdialog", { name: "Finish the item?" });
-    await waitFor(() => expect(page.getByRole("button", { name: "Cancel" })).toHaveFocus());
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => expect(page.queryByRole("alertdialog")).not.toBeInTheDocument());
+    const { panel } = await checkSiblings(canvasElement);
+    const link = within(panel).getByRole("link", { name: "Go to the item" });
+    link.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    await userEvent.click(link);
     await expect(panel).toBeVisible();
-    await waitFor(() => expect(finish).toHaveFocus());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(panel).not.toBeInTheDocument());
+  },
+};
+
+export const DialogOverDialog: Story = {
+  render: () => <SiblingModals base="dialog" />,
+  play: async ({ canvasElement }) => {
+    const { panel } = await checkSiblings(canvasElement);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(panel).not.toBeInTheDocument());
   },

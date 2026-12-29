@@ -3,7 +3,12 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { createContext, useContext, useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
-import { getPressProps, isFocusPrevented, type AutoFocusHandler } from "../../lib/overlay.js";
+import {
+  getTriggerProps,
+  isEscapePrevented,
+  isFocusPrevented,
+  type AutoFocusHandler,
+} from "../../lib/overlay.js";
 
 const PopoverTriggerIdContext = createContext<string | undefined>(undefined);
 
@@ -16,7 +21,13 @@ export type PopoverRootProps = Readonly<{
 function Root({ children, onOpenChange, ...props }: PopoverRootProps) {
   return (
     <PopoverTriggerIdContext.Provider value={useId()}>
-      <PopoverPrimitive.Root {...props} onOpenChange={(open) => onOpenChange?.(open)}>
+      <PopoverPrimitive.Root
+        {...props}
+        onOpenChange={(open, details) => {
+          if (!open && isEscapePrevented(details)) details.cancel();
+          else onOpenChange?.(open);
+        }}
+      >
         {children}
       </PopoverPrimitive.Root>
     </PopoverTriggerIdContext.Provider>
@@ -33,7 +44,7 @@ function Trigger({
     <PopoverPrimitive.Trigger
       id={useContext(PopoverTriggerIdContext)}
       {...props}
-      {...getPressProps(asChild, children, onClick)}
+      {...getTriggerProps(asChild, children, onClick)}
     />
   );
 }

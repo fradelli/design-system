@@ -120,6 +120,8 @@ export const Form: Story = {
     await waitFor(() => expect(trigger).toHaveTextContent("High"));
     await expect(new FormData(form).get("intensity")).toBe("high");
     await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
+    // The previous listbox has an option with the same name until its exit animation ends.
+    await waitFor(() => expect(page.queryByRole("listbox")).not.toBeInTheDocument());
     await userEvent.click(canvas.getByRole("combobox", { name: "Initial intensity" }));
     await userEvent.click(await page.findByRole("option", { name: "High" }));
     await userEvent.click(canvas.getByRole("button", { name: "Save preferences" }));

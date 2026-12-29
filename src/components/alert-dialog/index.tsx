@@ -1,13 +1,14 @@
 "use client";
 
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
-import { useContext, type ComponentProps, type ReactNode } from "react";
+import { useContext, useRef, type ComponentProps, type ReactNode } from "react";
 import { cn } from "../../lib/cn.js";
 import {
-  getPressProps,
+  getTriggerProps,
   isFocusPrevented,
-  modalOverlayClassName,
-  ModalPopupContext,
+  modalBackdropClassName,
+  ModalClose,
+  ModalContext,
   useModalPopupRef,
   useModalRoot,
   type AutoFocusHandler,
@@ -21,13 +22,17 @@ export type AlertDialogProps = Readonly<{
 }>;
 
 export function AlertDialog({ children, onOpenChange, ...props }: AlertDialogProps) {
-  const { popupRef, handleOpenChange } = useModalRoot(onOpenChange);
+  const { modal, handleOpenChange } = useModalRoot(onOpenChange && ((open) => onOpenChange(open)));
   return (
-    <ModalPopupContext.Provider value={popupRef}>
-      <AlertDialogPrimitive.Root {...props} onOpenChange={handleOpenChange}>
+    <ModalContext.Provider value={modal}>
+      <AlertDialogPrimitive.Root
+        {...props}
+        actionsRef={modal.actionsRef}
+        onOpenChange={handleOpenChange}
+      >
         {children}
       </AlertDialogPrimitive.Root>
-    </ModalPopupContext.Provider>
+    </ModalContext.Provider>
   );
 }
 
@@ -37,7 +42,9 @@ export function AlertDialogTrigger({
   onClick,
   ...props
 }: ComponentProps<"button"> & { asChild?: boolean }) {
-  return <AlertDialogPrimitive.Trigger {...props} {...getPressProps(asChild, children, onClick)} />;
+  return (
+    <AlertDialogPrimitive.Trigger {...props} {...getTriggerProps(asChild, children, onClick)} />
+  );
 }
 
 /** Keeps the composition of consumers. `AlertDialogContent` has its own portal. */
@@ -69,22 +76,33 @@ export function AlertDialogContent({
   ref,
   ...props
 }: AlertDialogContentProps) {
-  const popup = useContext(ModalPopupContext);
+  const popupRef = useContext(ModalContext)?.popupRef;
+  const openerRef = useRef<Element | null>(null);
   return (
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Backdrop
         data-slot="alert-dialog-backdrop"
-        className={modalOverlayClassName}
+        className={modalBackdropClassName}
       />
       <AlertDialogPrimitive.Popup
         ref={useModalPopupRef(ref)}
         data-slot="alert-dialog-content"
-        // The safe action gets the focus first.
-        initialFocus={() =>
-          !isFocusPrevented(onOpenAutoFocus) &&
-          (popup?.current?.querySelector<HTMLElement>("[data-alert-dialog-cancel]") ?? true)
-        }
-        finalFocus={() => !isFocusPrevented(onCloseAutoFocus)}
+        initialFocus={() => {
+          openerRef.current = document.activeElement;
+          if (isFocusPrevented(onOpenAutoFocus)) return false;
+          // The safe action gets the focus first.
+          return (
+            popupRef?.current?.querySelector<HTMLElement>("[data-alert-dialog-cancel]") ?? true
+          );
+        }}
+        finalFocus={() => {
+          // React runs the effects twice in development, so this also runs while the dialog opens.
+          if (popupRef?.current?.hasAttribute("data-open")) return true;
+          // The handler starts with the focus on the opener, so preventing the default keeps it there.
+          if (onCloseAutoFocus && openerRef.current instanceof HTMLElement)
+            openerRef.current.focus();
+          return !isFocusPrevented(onCloseAutoFocus);
+        }}
         className={cn(
           "fixed inset-0 z-50 m-auto grid h-fit gap-4 max-h-[calc(100dvh-2rem)] overflow-y-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-border bg-surface p-6 text-foreground shadow-lg outline-none",
           className,
@@ -95,33 +113,13 @@ export function AlertDialogContent({
   );
 }
 
-export function AlertDialogAction({
-  asChild = false,
-  children,
-  onClick,
-  ...props
-}: ComponentProps<"button"> & { asChild?: boolean }) {
-  return (
-    <AlertDialogPrimitive.Close
-      data-alert-dialog-action="true"
-      {...props}
-      {...getPressProps(asChild, children, onClick)}
-    />
-  );
+type AlertDialogCloseProps = ComponentProps<"button"> & { asChild?: boolean };
+
+export function AlertDialogAction(props: AlertDialogCloseProps) {
+  return <ModalClose data-alert-dialog-action="true" {...props} />;
 }
-export function AlertDialogCancel({
-  asChild = false,
-  children,
-  onClick,
-  ...props
-}: ComponentProps<"button"> & { asChild?: boolean }) {
-  return (
-    <AlertDialogPrimitive.Close
-      data-alert-dialog-cancel="true"
-      {...props}
-      {...getPressProps(asChild, children, onClick)}
-    />
-  );
+export function AlertDialogCancel(props: AlertDialogCloseProps) {
+  return <ModalClose data-alert-dialog-cancel="true" {...props} />;
 }
 
 export function AlertDialogHeader({ className, ...props }: ComponentProps<"div">) {
