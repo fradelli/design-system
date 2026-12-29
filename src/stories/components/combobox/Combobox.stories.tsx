@@ -89,7 +89,7 @@ export const ConsumerResults: Story = {
 
     await userEvent.clear(input);
     await userEvent.type(input, "zzz");
-    await expect(await page.findByText("No component found")).toBeVisible();
+    await waitFor(() => expect(page.getByText("No component found")).toBeVisible());
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(page.queryByRole("listbox")).toBeNull());
     await expect(input).toHaveFocus();

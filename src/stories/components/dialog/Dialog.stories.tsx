@@ -27,7 +27,7 @@ export const Keyboard: StoryObj<typeof meta> = {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(trigger);
     const dialog = await page.findByRole("dialog", { name: "Details" });
-    await expect(dialog).toBeVisible();
+    await waitFor(() => expect(dialog).toBeVisible());
     await expect(within(dialog).getByRole("button", { name: "Close details" })).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(trigger).toHaveFocus());
