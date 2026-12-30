@@ -4,8 +4,8 @@
 
 /*
  * Component styles live inside the Tailwind layers, in a `fradelli-ui` sublayer. A utility or a rule of the
- * application then wins in any import order. See ADR 0012. Only the tokens, the focus outline, and reduced motion
- * come after the utilities, in the `fradelli-ui` layer.
+ * application then wins in any import order. See ADR 0012. Only the focus outline and reduced motion come after
+ * the utilities, in `fradelli-ui.base`.
  */
 @layer fradelli-ui.tokens, fradelli-ui.base;
 
