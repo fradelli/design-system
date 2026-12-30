@@ -41,6 +41,8 @@ function AccordionTrigger({ className, children, ...props }: AccordionPrimitive.
         data-slot="accordion-trigger"
         className={(state) =>
           cn(
+            // The accordion clips overflow, so the focus outline goes inward.
+            "focus-visible:rounded-[calc(var(--fd-radius-md)-1px)] focus-visible:[--fd-ring-offset:calc(var(--fd-focus-width)*-1)]",
             "**:data-[slot=accordion-trigger-icon]:text-muted-foreground gap-6 p-2 text-left text-xs/relaxed font-medium hover:underline **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 group/accordion-trigger relative flex flex-1 items-start justify-between border border-transparent transition-all outline-none aria-disabled:pointer-events-none aria-disabled:opacity-50",
             typeof className === "function" ? className(state) : className,
           )

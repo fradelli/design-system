@@ -2,7 +2,12 @@
 /* Defines `animate-in`, `fade-in-0`, `animate-accordion-down`, and the other motion classes of the recipes. */
 @import "tw-animate-css";
 
-@layer fradelli-ui.tokens, fradelli-ui.base, fradelli-ui.components;
+/*
+ * Component styles live inside the Tailwind layers, in a `fradelli-ui` sublayer. A utility or a rule of the
+ * application then wins in any import order. See ADR 0012. Only the focus outline and reduced motion come after
+ * the utilities, in `fradelli-ui.base`.
+ */
+@layer fradelli-ui.tokens, fradelli-ui.base;
 
 :root {
   color-scheme: dark;
@@ -196,16 +201,18 @@
   --radius-xl: var(--fd-radius-xl);
 }
 
-@layer fradelli-ui.base {
+@layer base.fradelli-ui {
   body {
     color: var(--fd-color-foreground);
     background: var(--fd-color-background);
     font-family: var(--fd-font-family-sans);
   }
+}
 
+@layer fradelli-ui.base {
   :focus-visible:not(.fd-focus-managed) {
     outline: var(--fd-focus-width) solid var(--fd-ring-color, var(--fd-focus-color));
-    outline-offset: var(--fd-focus-offset);
+    outline-offset: var(--fd-ring-offset, var(--fd-focus-offset));
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -220,13 +227,7 @@
   }
 }
 
-@layer fradelli-ui.components {
-  /* The accordion clips overflow, so its trigger draws the focus outline inward. */
-  [data-slot="accordion-trigger"]:focus-visible {
-    outline-offset: calc(var(--fd-focus-width) * -1);
-    border-radius: calc(var(--fd-radius-md) - 1px);
-  }
-
+@layer components.fradelli-ui {
   .fd-color-swatch {
     display: inline-block;
     width: var(--fd-space-3);
@@ -398,6 +399,7 @@
   @media (prefers-reduced-motion: reduce) {
     [data-slot="alert-dialog-backdrop"],
     [data-slot="alert-dialog-content"],
+    [data-slot="dialog-content"],
     [data-slot="sheet-backdrop"],
     [data-slot="sheet-content"],
     [data-slot="popover-content"] {
@@ -407,7 +409,7 @@
   }
 }
 
-@layer components {
+@layer components.fradelli-ui {
   .fd-surface-glass,
   .fd-surface-glass-elevated {
     background-color: var(--fd-color-surface);
@@ -498,7 +500,7 @@
   }
 }
 
-@layer components {
+@layer components.fradelli-ui {
   .fd-card {
     overflow-wrap: anywhere;
   }
@@ -546,7 +548,7 @@
   }
 }
 
-@layer components {
+@layer components.fradelli-ui {
   .fd-text-display {
     font-size: var(--fd-text-display-size);
     line-height: var(--fd-text-display-line-height);
@@ -555,7 +557,7 @@
   }
 }
 
-@layer components {
+@layer components.fradelli-ui {
   .fd-text-interface {
     font-size: var(--fd-text-interface-size);
     line-height: var(--fd-text-interface-line-height);
@@ -564,7 +566,7 @@
   }
 }
 
-@layer components {
+@layer components.fradelli-ui {
   .fd-text-label {
     font-size: var(--fd-text-label-size);
     line-height: var(--fd-text-label-line-height);
@@ -574,7 +576,7 @@
 }
 
 /* Glass Tooltip: popup and arrow read one background, solid unless glass is supported and wanted. */
-@layer components {
+@layer components.fradelli-ui {
   .fd-tooltip-glass {
     --fd-tooltip-background: var(--fd-color-surface-elevated);
     background-color: var(--fd-tooltip-background);
@@ -617,7 +619,7 @@
 }
 
 /* Document typography. Elements of package components carry a data-slot and keep their own style. */
-@layer components {
+@layer components.fradelli-ui {
   .fd-prose {
     overflow-wrap: anywhere;
     font-size: var(--fd-text-body-size);
@@ -726,110 +728,124 @@
   }
 }
 
-[data-slot="navigation-item"],
-[data-fd-tone="neutral"] {
-  --fd-button-fill: var(--fd-color-control-neutral-fill);
-  --fd-button-border: var(--fd-color-control-neutral-border);
-  --fd-button-hover: var(--fd-color-control-neutral-hover);
-  --fd-button-focus: var(--fd-color-control-neutral-focus);
-  --fd-button-text: var(--fd-color-foreground);
-}
-[data-slot="navigation-item"][aria-current="page"],
-[data-fd-tone="navigation"] {
-  --fd-button-fill: var(--fd-color-control-navigation-fill);
-  --fd-button-border: var(--fd-color-control-navigation-border);
-  --fd-button-hover: var(--fd-color-control-navigation-hover);
-  --fd-button-focus: var(--fd-color-control-navigation-focus);
-  --fd-button-text: var(--fd-color-primary-foreground);
-}
-[data-fd-tone="general"] {
-  --fd-button-fill: var(--fd-color-control-general-fill);
-  --fd-button-border: var(--fd-color-control-general-border);
-  --fd-button-hover: var(--fd-color-control-general-hover);
-  --fd-button-focus: var(--fd-color-control-general-focus);
-  --fd-button-text: var(--fd-color-primary-foreground);
-}
-[data-fd-tone="start"] {
-  --fd-button-fill: var(--fd-color-control-start-fill);
-  --fd-button-border: var(--fd-color-control-start-border);
-  --fd-button-hover: var(--fd-color-control-start-hover);
-  --fd-button-focus: var(--fd-color-control-start-focus);
-  --fd-button-text: var(--fd-color-primary-foreground);
-}
-[data-fd-tone="warm"] {
-  --fd-button-fill: var(--fd-color-control-warm-fill);
-  --fd-button-border: var(--fd-color-control-warm-border);
-  --fd-button-hover: var(--fd-color-control-warm-hover);
-  --fd-button-focus: var(--fd-color-control-warm-focus);
-  --fd-button-text: var(--fd-color-primary-foreground);
-}
-[data-fd-tone="cool"] {
-  --fd-button-fill: var(--fd-color-control-cool-fill);
-  --fd-button-border: var(--fd-color-control-cool-border);
-  --fd-button-hover: var(--fd-color-control-cool-hover);
-  --fd-button-focus: var(--fd-color-control-cool-focus);
-  --fd-button-text: var(--fd-color-primary-foreground);
-}
-[data-fd-tone="danger"] {
-  --fd-button-fill: var(--fd-color-control-danger-fill);
-  --fd-button-border: var(--fd-color-control-danger-border);
-  --fd-button-hover: var(--fd-color-control-danger-hover);
-  --fd-button-focus: var(--fd-color-control-danger-focus);
-  --fd-button-text: var(--fd-color-primary-foreground);
-}
+/* The tones of a button. `button/index.tsx` reads these variables with utilities. */
+@layer components.fradelli-ui {
+  [data-fd-tone="neutral"] {
+    --fd-button-fill: var(--fd-color-control-neutral-fill);
+    --fd-button-border: var(--fd-color-control-neutral-border);
+    --fd-button-hover: var(--fd-color-control-neutral-hover);
+    --fd-button-focus: var(--fd-color-control-neutral-focus);
+    --fd-button-text: var(--fd-color-foreground);
+  }
+  [data-slot="navigation-item"][aria-current="page"],
+  [data-fd-tone="navigation"] {
+    --fd-button-fill: var(--fd-color-control-navigation-fill);
+    --fd-button-border: var(--fd-color-control-navigation-border);
+    --fd-button-hover: var(--fd-color-control-navigation-hover);
+    --fd-button-focus: var(--fd-color-control-navigation-focus);
+    --fd-button-text: var(--fd-color-primary-foreground);
+  }
+  [data-fd-tone="general"] {
+    --fd-button-fill: var(--fd-color-control-general-fill);
+    --fd-button-border: var(--fd-color-control-general-border);
+    --fd-button-hover: var(--fd-color-control-general-hover);
+    --fd-button-focus: var(--fd-color-control-general-focus);
+    --fd-button-text: var(--fd-color-primary-foreground);
+  }
+  [data-fd-tone="start"] {
+    --fd-button-fill: var(--fd-color-control-start-fill);
+    --fd-button-border: var(--fd-color-control-start-border);
+    --fd-button-hover: var(--fd-color-control-start-hover);
+    --fd-button-focus: var(--fd-color-control-start-focus);
+    --fd-button-text: var(--fd-color-primary-foreground);
+  }
+  [data-fd-tone="warm"] {
+    --fd-button-fill: var(--fd-color-control-warm-fill);
+    --fd-button-border: var(--fd-color-control-warm-border);
+    --fd-button-hover: var(--fd-color-control-warm-hover);
+    --fd-button-focus: var(--fd-color-control-warm-focus);
+    --fd-button-text: var(--fd-color-primary-foreground);
+  }
+  [data-fd-tone="cool"] {
+    --fd-button-fill: var(--fd-color-control-cool-fill);
+    --fd-button-border: var(--fd-color-control-cool-border);
+    --fd-button-hover: var(--fd-color-control-cool-hover);
+    --fd-button-focus: var(--fd-color-control-cool-focus);
+    --fd-button-text: var(--fd-color-primary-foreground);
+  }
+  [data-fd-tone="danger"] {
+    --fd-button-fill: var(--fd-color-control-danger-fill);
+    --fd-button-border: var(--fd-color-control-danger-border);
+    --fd-button-hover: var(--fd-color-control-danger-hover);
+    --fd-button-focus: var(--fd-color-control-danger-focus);
+    --fd-button-text: var(--fd-color-primary-foreground);
+  }
+  /* An item of the navigation has no fill until it is the current page. */
+  [data-slot="navigation-item"]:not([aria-current="page"]) {
+    --fd-button-fill: transparent;
+    --fd-button-border: transparent;
+    --fd-button-hover: var(--fd-color-control-neutral-hover);
+    --fd-button-focus: var(--fd-color-control-neutral-focus);
+    --fd-button-text: var(--fd-color-foreground);
+  }
+  /* A button that only looks unavailable does not react to the pointer. */
+  [data-fd-tone][aria-disabled="true"] {
+    --fd-button-hover: var(--fd-button-fill);
+  }
+  [data-fd-tone][data-fd-variant="ghost"][aria-disabled="true"] {
+    --fd-button-hover: transparent;
+    --fd-button-text: var(--fd-color-foreground);
+  }
+  [data-fd-tone="danger"][data-fd-variant="ghost"][aria-disabled="true"] {
+    --fd-button-text: var(--fd-button-fill);
+  }
 
-[data-slot="navigation-item"],
-[data-fd-tone] {
-  color: var(--fd-button-text);
-  background-color: var(--fd-button-fill);
-  border-color: var(--fd-button-border);
-}
-[data-slot="navigation-item"]:not([aria-current="page"]),
-[data-fd-tone][data-fd-variant="ghost"] {
-  color: var(--fd-color-foreground);
-  background-color: transparent;
-  border-color: transparent;
-}
-[data-slot="navigation-item"]:hover,
-[data-fd-tone]:hover:not(:disabled):not([aria-disabled="true"]) {
-  background-color: var(--fd-button-hover);
-  color: var(--fd-button-text);
-}
-[data-slot="navigation-item"]:focus-visible,
-[data-fd-tone]:focus-visible {
-  --tw-ring-color: var(--fd-button-focus);
-  border-color: var(--fd-button-focus);
-}
-
-[data-fd-tone="danger"][data-fd-variant="ghost"]:not(:hover) {
-  color: var(--fd-button-fill);
-}
-
-/* Responsive modal presentation shared by consuming applications. */
-@media (width < 48rem) {
-  [data-slot="dialog-content"],
-  [data-slot="alert-dialog-content"] {
-    top: auto;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    margin: 0;
+  /* A dialog stands in the middle of the page, and on a small screen it is a panel at the bottom. */
+  .fd-dialog,
+  .fd-alert-dialog {
     width: 100%;
     max-width: 100%;
-    max-height: calc(100dvh - env(safe-area-inset-top));
-    transform: none;
-    translate: none !important;
     overflow-y: auto;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
-    animation: fradelli-sheet-enter-bottom var(--fd-motion-duration-normal)
-      var(--fd-motion-easing-standard);
+    border-radius: var(--fd-radius-xl) var(--fd-radius-xl) 0 0;
   }
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-slot="dialog-content"],
-  [data-slot="alert-dialog-content"] {
-    animation: none;
+  .fd-dialog {
+    padding: 1rem;
+  }
+  .fd-alert-dialog {
+    height: fit-content;
+    padding: 1.5rem;
+  }
+  @media (width < 48rem) {
+    .fd-dialog,
+    .fd-alert-dialog {
+      inset: auto 0 0;
+      max-height: calc(100dvh - env(safe-area-inset-top));
+      margin: 0 auto;
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+      animation: fradelli-sheet-enter-bottom var(--fd-motion-duration-normal)
+        var(--fd-motion-easing-standard);
+    }
+  }
+  @media (width >= 48rem) {
+    .fd-dialog,
+    .fd-alert-dialog {
+      border-radius: var(--fd-radius-xl);
+    }
+    .fd-dialog {
+      --tw-translate-x: -50%;
+      --tw-translate-y: -50%;
+      top: 50%;
+      left: 50%;
+      max-width: 24rem;
+      overflow-y: visible;
+      translate: var(--tw-translate-x) var(--tw-translate-y);
+    }
+    .fd-alert-dialog {
+      inset: 0;
+      width: calc(100% - 2rem);
+      max-width: 32rem;
+      max-height: calc(100dvh - 2rem);
+      margin: auto;
+    }
   }
 }

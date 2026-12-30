@@ -140,6 +140,8 @@ const expectedFiles = [
   ]),
   "dist/index.d.ts",
   "dist/index.js",
+  "dist/lib/button-fill.d.ts",
+  "dist/lib/button-fill.js",
   "dist/lib/cn.d.ts",
   "dist/lib/cn.js",
   "dist/lib/menu-styles.d.ts",
