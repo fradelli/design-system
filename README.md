@@ -51,6 +51,8 @@ Consumers need Tailwind CSS 4 (`tailwindcss` is a required peer dependency): the
 
 Load IBM Plex Sans and Figtree at the application root and expose `--font-ibm-plex-sans` and `--font-figtree`. Existing applications may keep `--font-inter` as a fallback. The package uses system fallbacks and does not distribute font files.
 
+A class passed to a component replaces its style without `!important`. The [layer decision](docs/decisions/0012-css-layers-and-global-rules.md) explains the order and the rules that stay global.
+
 See the [Mira component decision](docs/decisions/0006-mira-component-recipes.md) and the [shared style guide](docs/governance/shared-ui-style.md). Dialog and Checkbox are available from `@fradelli/ui/dialog` and `@fradelli/ui/checkbox`.
 
 ### Components

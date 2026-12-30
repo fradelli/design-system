@@ -112,7 +112,7 @@ export function AlertDialogContent({
           return !isFocusPrevented(onCloseAutoFocus);
         }}
         className={cn(
-          "fixed inset-0 z-50 m-auto grid h-fit gap-4 max-h-[calc(100dvh-2rem)] overflow-y-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-border bg-surface p-6 text-foreground shadow-lg outline-none",
+          "fd-alert-dialog fixed z-50 grid gap-4 border border-border bg-surface text-foreground shadow-lg outline-none",
           className,
         )}
         {...props}

@@ -1,6 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import type { ComponentProps } from "react";
 
+import { buttonFill } from "../../lib/button-fill.js";
 import { cn } from "../../lib/cn.js";
 import { skeletonFill } from "../../lib/skeleton.js";
 import { Slot } from "../../lib/slot.js";
@@ -46,6 +47,18 @@ export type ButtonProps = ComponentProps<"button"> &
     asChild?: boolean;
   };
 
+function getToneClassName(tone: ButtonProps["tone"], variant: ButtonProps["variant"]) {
+  if (!tone) return undefined;
+  if (variant !== "ghost") {
+    return cn(buttonFill, variant === "link" && "underline-offset-4 hover:underline");
+  }
+  return cn(
+    buttonFill,
+    "border-transparent bg-transparent text-foreground hover:text-(color:--fd-button-text)",
+    tone === "danger" && "text-(color:--fd-button-fill)",
+  );
+}
+
 export function Button({ className, variant, size, tone, asChild, ...props }: ButtonProps) {
   const Component = asChild ? Slot : "button";
   return (
@@ -53,7 +66,11 @@ export function Button({ className, variant, size, tone, asChild, ...props }: Bu
       data-slot="button"
       data-fd-tone={tone}
       data-fd-variant={variant}
-      className={cn(buttonVariants({ variant, size }), className)}
+      className={cn(
+        buttonVariants({ variant: tone ? null : variant, size }),
+        getToneClassName(tone, variant),
+        className,
+      )}
       {...props}
     />
   );
