@@ -83,11 +83,10 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            // The touch area moves 2 px inwards. Past the edge, the dialog would clip it and scroll sideways.
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2 pointer-coarse:before:top-[calc(50%+2px)] pointer-coarse:before:left-[calc(50%-2px)]"
+                className="absolute top-2 right-2 pointer-coarse:top-0 pointer-coarse:right-0"
                 size="icon-sm"
               />
             }

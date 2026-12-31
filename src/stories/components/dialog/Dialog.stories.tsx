@@ -72,8 +72,9 @@ export const TouchClose: StoryObj<typeof meta> = {
     const dialog = await page.findByRole("dialog", { name: "Details" });
     const close = within(dialog).getByRole("button", { name: "Close details" });
     await waitFor(() => {
-      const { left, bottom } = close.getBoundingClientRect();
-      return expect(controlAt(left - 10, bottom + 10)).toBe(close);
+      const { left, bottom, width, height } = close.getBoundingClientRect();
+      expect([width, height]).toEqual([44, 44]);
+      return expect(controlAt(left + 2, bottom - 2)).toBe(close);
     });
     await expect(dialog.scrollWidth).toBe(dialog.clientWidth);
   },

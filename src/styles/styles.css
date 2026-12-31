@@ -849,3 +849,31 @@
     }
   }
 }
+
+/* The element owns the entire target. Paint only the compact face inside it. */
+@layer components.fradelli-ui {
+  @media (pointer: coarse) {
+    .fd-icon-target {
+      --fd-icon-inset: calc((44px - var(--fd-icon-box)) / 2);
+      --fd-icon-radius: var(--fd-radius-md);
+      position: relative;
+      box-sizing: border-box;
+      min-width: 44px;
+      min-height: 44px;
+      border-width: 0;
+      padding: var(--fd-icon-inset);
+      background-clip: content-box;
+      border-radius: calc(var(--fd-icon-radius) + var(--fd-icon-inset));
+    }
+
+    .fd-icon-target::before {
+      content: "";
+      position: absolute;
+      inset: var(--fd-icon-inset);
+      border: 1px solid;
+      border-color: inherit;
+      border-radius: var(--fd-icon-radius);
+      pointer-events: none;
+    }
+  }
+}

@@ -231,7 +231,7 @@ function ComboboxChip({
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
       className={cn(
-        "flex h-[calc(--spacing(4.75))] w-fit items-center justify-center gap-1 rounded-[calc(var(--radius-sm)-2px)] bg-muted-foreground/10 px-1.5 text-xs/relaxed font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0",
+        "flex h-[calc(--spacing(4.75))] pointer-coarse:h-auto w-fit items-center justify-center gap-1 rounded-[calc(var(--radius-sm)-2px)] bg-muted-foreground/10 px-1.5 text-xs/relaxed font-medium whitespace-nowrap text-foreground has-disabled:pointer-events-none has-disabled:cursor-not-allowed has-disabled:opacity-50 has-data-[slot=combobox-chip-remove]:pr-0",
         className,
       )}
       {...props}
@@ -240,8 +240,7 @@ function ComboboxChip({
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
           render={<Button variant="ghost" size="icon-xs" />}
-          // The icon has the opacity: on the button, it would let the touch area of the next chip cover this one.
-          className="-ml-1 *:opacity-50 *:transition-opacity hover:*:opacity-100"
+          className="-ml-1 pointer-coarse:ml-0 opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"
         >
           <XIcon aria-hidden="true" className="pointer-events-none" />
@@ -255,10 +254,7 @@ function ComboboxChipsInput({ className, ...props }: ComboboxPrimitive.Input.Pro
   return (
     <ComboboxPrimitive.Input
       data-slot="combobox-chip-input"
-      className={cn(
-        "min-w-16 flex-1 outline-none pointer-coarse:relative pointer-coarse:z-1",
-        className,
-      )}
+      className={cn("min-w-16 flex-1 outline-none", className)}
       {...props}
     />
   );

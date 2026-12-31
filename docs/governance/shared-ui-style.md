@@ -26,13 +26,9 @@ Use subtle elevation for cards above a grid and overlapping surfaces. Preserve t
 
 ## Touch area of icon buttons
 
-With a coarse pointer, the sizes `icon`, `icon-xs`, `icon-sm`, and `icon-lg` of `Button` answer in an area of 44 × 44 px around the center. The visible size and the layout stay the same. The text sizes and `InputGroupButton` have no larger area.
+On a coarse primary pointer, icon-only Button sizes and NavigationItem reserve a physical 44 × 44 px minimum. The painted face stays at 20, 24, 28 or 32 px. Fine pointers retain compact sizing. Text buttons and InputGroupButton keep their existing sizes.
 
-- The area of a button never covers the visible box of another `Button`, also in a `ButtonGroup`. Between neighbors closer than 44 px, each one keeps its visible box and the last one in the document gets the shared space.
-- The area can cover a control that is not a `Button`, such as a field or a link. Leave 12 px between them, or give that control `relative z-1`.
-- Do not put `opacity`, `transform`, or a `z-index` on one of two neighbor buttons, or on a wrapper of only one of them. Each one breaks the protection of the visible box. Put the opacity on the icon.
-- The area ends up to 12 px outside the button. An ancestor with `overflow` clips it and can scroll by the difference, so leave that space at the edge.
-- Do not use `before:` or `after:` in the `className` of a `Button`: the touch area uses both.
+Allow space for each target in rows, groups and absolute layouts. Gaps are outside the buttons. The decorative border uses ::before inside the target. Check for clipping and wrapping on narrow screens.
 
 ## First acceptance scenario
 

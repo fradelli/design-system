@@ -84,6 +84,23 @@ export const IconSizes: Story = {
   ),
 };
 
+export const TouchLinkNeighbor: Story = {
+  beforeEach: emulateCoarsePointer,
+  render: () => (
+    <div className="flex items-center gap-1">
+      <Button size="icon-xs" aria-label="Close">
+        <XIcon aria-hidden="true" />
+      </Button>
+      <a href="#details">Details</a>
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole("link");
+    const box = link.getBoundingClientRect();
+    await expect(document.elementFromPoint(box.left + 3, box.top + box.height / 2)).toBe(link);
+  },
+};
+
 const iconSizes = { "icon-xs": 20, "icon-sm": 24, icon: 28, "icon-lg": 32 } as const;
 
 /** With a finger, an icon button answers in 44 x 44 px and looks the same. */
@@ -115,7 +132,8 @@ export const TouchArea: Story = {
       const name = button.getAttribute("aria-label")!;
       const { left, top, width, height } = button.getBoundingClientRect();
       const visible = iconSizes[name as keyof typeof iconSizes] ?? iconSizes.icon;
-      await expect([width, height]).toEqual([visible, visible]);
+      await expect([width, height]).toEqual([44, 44]);
+      await expect(getComputedStyle(button, "::before").width).toBe(visible + "px");
       const [x, y] = [left + width / 2, top + height / 2];
       for (const [dx, dy] of [
         [20, 0],
@@ -164,21 +182,23 @@ export const TouchAreaNeighbors: Story = {
     </div>
   ),
   play: async ({ canvas }) => {
-    const buttons = canvas.getAllByRole("button");
+    const buttons = canvas.getAllByRole("button").filter((button) => !button.matches(":disabled"));
     await expectOwnBoxes(buttons);
 
     // In a group, the focused button is above the others.
-    for (const button of buttons.filter((button) => !button.matches(":disabled"))) {
+    for (const button of buttons) {
       await userEvent.tab();
       await expect(button).toHaveFocus();
       await expectOwnBoxes(buttons);
+      if (button.closest('[data-slot="button-group"]')) {
+        const box = button.getBoundingClientRect();
+        await expect(controlAt(box.left + 22, box.top + 42)).toBe(button);
+      }
     }
 
-    // The space between two buttons belongs to one of them.
+    // The gap remains outside both buttons.
     const edit = canvas.getByLabelText("Edit").getBoundingClientRect();
-    await expect(controlAt(edit.left - 2, edit.top + edit.height / 2)).toBe(
-      canvas.getByLabelText("Edit"),
-    );
+    await expect(controlAt(edit.left - 2, edit.top + edit.height / 2)).toBeNull();
   },
 };
 

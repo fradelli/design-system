@@ -12,9 +12,8 @@ import { Separator } from "../separator/index.js";
 // the package tokens: `muted` to `surface-interactive`. The separator is the package
 // Separator, so `data-horizontal` and `data-vertical` are written as `data-[orientation=…]`.
 
-// The focused button goes above the others, so it loses the larger touch area, which would cover them.
 const buttonGroupVariants = cva(
-  "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 pointer-coarse:*:focus-visible:before:hidden has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+  "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
   {
     variants: {
       orientation: {
