@@ -8,9 +8,15 @@ import {
 const IGNORED_TARGETS =
   '[data-no-drag],input,select,textarea,[role="checkbox"],[role="dialog"],[role="menu"]';
 
-/** Whether a press on this element must keep its own action instead of starting a drag. */
-function keepsOwnPress(target: EventTarget | null) {
-  return target instanceof Element && target.closest(IGNORED_TARGETS) !== null;
+type DragSource = { element?: Element | undefined };
+
+/**
+ * Whether a press on this element must keep its own action instead of starting a drag. Only a control inside the item
+ * counts, because the whole list can be inside a dialog.
+ */
+function keepsOwnPress(target: EventTarget | null, { element }: DragSource) {
+  const control = target instanceof Element ? target.closest(IGNORED_TARGETS) : null;
+  return control !== null && element?.contains(control) === true;
 }
 
 /** A swipe on a touch screen must scroll, so a finger waits before it holds the item. */
@@ -27,10 +33,11 @@ function createSensors(pointerArea: DragPointerArea): Sensors {
   return [
     PointerSensor.configure({
       ...(pointerArea === "item"
-        ? { activatorElements: (source: { element?: Element | undefined }) => [source.element] }
+        ? { activatorElements: (source: DragSource) => [source.element] }
         : {}),
       activationConstraints: (event: PointerEvent) => getActivationConstraints(event.pointerType),
-      preventActivation: (event: PointerEvent) => keepsOwnPress(event.target),
+      preventActivation: (event: PointerEvent, source: DragSource) =>
+        keepsOwnPress(event.target, source),
     }),
     // Enter keeps the action of the item, such as opening it.
     KeyboardSensor.configure({

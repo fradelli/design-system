@@ -4,6 +4,7 @@ import { GripVertical } from "lucide-react";
 import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Button } from "../../../components/button/index.js";
+import { Dialog, DialogContent, DialogTitle } from "../../../components/dialog/index.js";
 import {
   DragCopy,
   dragItemClassName,
@@ -99,17 +100,19 @@ async function drag(from: Element, to: Point, pointerType: "mouse" | "touch", ho
   const doc = from.ownerDocument;
   const start = centerOf(from);
   const pointer = { pointerId: 1, pointerType, isPrimary: true, button: 0, buttons: 1 };
+  // A browser sends these events to the element under the pointer.
+  const under = ({ clientX, clientY }: Point) => doc.elementFromPoint(clientX, clientY) ?? doc.body;
   await fireEvent.pointerDown(from, { ...pointer, ...start });
   await pause(holdMs);
   for (let step = 1; step <= 8; step++) {
-    await fireEvent.pointerMove(doc, {
-      ...pointer,
+    const point = {
       clientX: start.clientX + ((to.clientX - start.clientX) * step) / 8,
       clientY: start.clientY + ((to.clientY - start.clientY) * step) / 8,
-    });
+    };
+    await fireEvent.pointerMove(under(point), { ...pointer, ...point });
     await pause(20);
   }
-  return () => fireEvent.pointerUp(doc, { ...pointer, ...to, buttons: 0 });
+  return () => fireEvent.pointerUp(under(to), { ...pointer, ...to, buttons: 0 });
 }
 
 export const Example: Story = {};
@@ -159,6 +162,60 @@ export const Touch: Story = {
     await expect(canvas.getByLabelText("Ready")).toContainElement(item());
 
     const release = await drag(text(), centerOf(done), "touch", 300);
+    await waitFor(() => expect(item()).toHaveAttribute("data-held", "pointer"));
+    await release();
+    await waitFor(() => expect(done).toContainElement(item()));
+  },
+};
+
+async function findOpenDialog(canvasElement: HTMLElement) {
+  const page = within(canvasElement.ownerDocument.body);
+  const dialog = await page.findByRole("dialog", { name: "Lists" });
+  // The dialog moves while it opens.
+  await waitFor(() =>
+    expect(dialog.getAnimations().every(({ playState }) => playState === "finished")).toBe(true),
+  );
+  return within(dialog);
+}
+
+/** The whole list is inside the dialog, which must not count as a control of the item. */
+export const InsideDialog: Story = {
+  render: (args) => (
+    <Dialog defaultOpen>
+      <DialogContent closeLabel="Close" className="sm:max-w-lg">
+        <DialogTitle>Lists</DialogTitle>
+        <DragExample {...args} />
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const dialog = await findOpenDialog(canvasElement);
+    const item = () => dialog.getByTestId("item");
+    const done = dialog.getByLabelText("Done");
+
+    // A control inside the item still keeps its own press.
+    const open = dialog.getByRole("button", { name: "Open" });
+    const releaseOpen = await drag(open, centerOf(done), "mouse");
+    await expect(item()).not.toHaveAttribute("data-held");
+    await releaseOpen();
+    await userEvent.click(open);
+    await expect(args.onAction).toHaveBeenCalledTimes(1);
+
+    const release = await drag(within(item()).getByText("Item"), centerOf(done), "mouse");
+    await waitFor(() => expect(item()).toHaveAttribute("data-held", "pointer"));
+    await release();
+    await waitFor(() => expect(done).toContainElement(item()));
+  },
+};
+
+export const InsideDialogTouch: Story = {
+  ...InsideDialog,
+  play: async ({ canvasElement }) => {
+    const dialog = await findOpenDialog(canvasElement);
+    const item = () => dialog.getByTestId("item");
+    const done = dialog.getByLabelText("Done");
+
+    const release = await drag(within(item()).getByText("Item"), centerOf(done), "touch", 300);
     await waitFor(() => expect(item()).toHaveAttribute("data-held", "pointer"));
     await release();
     await waitFor(() => expect(done).toContainElement(item()));
