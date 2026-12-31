@@ -24,6 +24,16 @@ Use a darker border and a lighter visible keyboard focus in the same color famil
 
 Use subtle elevation for cards above a grid and overlapping surfaces. Preserve the visible edge of each layered item. Use cards to group related content. Page layouts use the application surface directly.
 
+## Touch area of icon buttons
+
+With a coarse pointer, the sizes `icon`, `icon-xs`, `icon-sm`, and `icon-lg` of `Button` answer in an area of 44 × 44 px around the center. The visible size and the layout stay the same. The text sizes and `InputGroupButton` have no larger area.
+
+- The area of a button never covers the visible box of another `Button`, also in a `ButtonGroup`. Between neighbors closer than 44 px, each one keeps its visible box and the last one in the document gets the shared space.
+- The area can cover a control that is not a `Button`, such as a field or a link. Leave 12 px between them, or give that control `relative z-1`.
+- Do not put `opacity`, `transform`, or a `z-index` on one of two neighbor buttons, or on a wrapper of only one of them. Each one breaks the protection of the visible box. Put the opacity on the icon.
+- The area ends up to 12 px outside the button. An ancestor with `overflow` clips it and can scroll by the difference, so leave that space at the edge.
+- Do not use `before:` or `after:` in the `className` of a `Button`: the touch area uses both.
+
 ## First acceptance scenario
 
 Generate Button, Field, Input, Checkbox and Dialog from the verified recipes. Keep existing public contracts where feasible and document breaking changes in a changeset. Build the package stylesheet with the component classes included. Install the local build in Kaizen and validate an activity form by keyboard and touch. Verify focus on open, Escape and return of focus, readable errors, preserved drafts and a single submission. Check checkbox states independently of application-specific execution rules. Compare the rendered controls with the preset before publishing.

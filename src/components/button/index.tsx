@@ -6,8 +6,27 @@ import { cn } from "../../lib/cn.js";
 import { skeletonFill } from "../../lib/skeleton.js";
 import { Slot } from "../../lib/slot.js";
 
+/**
+ * With a finger, an icon button answers in 44 x 44 px (`before`). The visible box of every button is one level
+ * above (`after`), so the area of a neighbor never covers it. `:where` lets the position and the level of a `className` win.
+ */
+const touchArea =
+  "pointer-coarse:before:absolute pointer-coarse:before:top-1/2 pointer-coarse:before:left-1/2 pointer-coarse:before:size-11 pointer-coarse:before:-translate-1/2 pointer-coarse:before:content-['']";
+const touchBox =
+  "pointer-coarse:[:where(&)]:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-px pointer-coarse:after:z-1 pointer-coarse:after:content-['']";
+/**
+ * `translate` and `opacity` keep `after` inside the button, so a pressed or disabled button goes up as a whole.
+ * `translate` also has no transition: a second quick press must find the button at its level.
+ */
+const touchStates =
+  "pointer-coarse:[--fd-button-transition:color,background-color,border-color,box-shadow,opacity] pointer-coarse:[:where(&:active,&:disabled)]:z-1 pointer-coarse:disabled:after:pointer-events-auto";
+
 const buttonVariants = cva(
-  "fd-focus-managed group/button cursor-default inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-status-destructive aria-invalid:ring-2 aria-invalid:ring-status-destructive/20 dark:aria-invalid:border-status-destructive/50 dark:aria-invalid:ring-status-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  [
+    "fd-focus-managed group/button cursor-default inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-[var(--fd-button-transition,all)] outline-none select-none focus-visible:border-focus-ring focus-visible:ring-2 focus-visible:ring-focus-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-status-destructive aria-invalid:ring-2 aria-invalid:ring-status-destructive/20 dark:aria-invalid:border-status-destructive/50 dark:aria-invalid:ring-status-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+    touchBox,
+    touchStates,
+  ],
   {
     variants: {
       variant: {
@@ -28,10 +47,10 @@ const buttonVariants = cva(
         xs: "h-5 gap-1 rounded-sm px-2 text-[0.625rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-2.5",
         sm: "h-6 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
         lg: "h-8 gap-1 px-2.5 text-xs/relaxed has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4",
-        icon: "size-7 [&_svg:not([class*='size-'])]:size-3.5",
-        "icon-xs": "size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5",
-        "icon-sm": "size-6 [&_svg:not([class*='size-'])]:size-3",
-        "icon-lg": "size-8 [&_svg:not([class*='size-'])]:size-4",
+        icon: ["size-7 [&_svg:not([class*='size-'])]:size-3.5", touchArea],
+        "icon-xs": ["size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5", touchArea],
+        "icon-sm": ["size-6 [&_svg:not([class*='size-'])]:size-3", touchArea],
+        "icon-lg": ["size-8 [&_svg:not([class*='size-'])]:size-4", touchArea],
       },
     },
     defaultVariants: {

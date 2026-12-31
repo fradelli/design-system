@@ -240,7 +240,8 @@ function ComboboxChip({
       {showRemove && (
         <ComboboxPrimitive.ChipRemove
           render={<Button variant="ghost" size="icon-xs" />}
-          className="-ml-1 opacity-50 hover:opacity-100"
+          // The icon has the opacity: on the button, it would let the touch area of the next chip cover this one.
+          className="-ml-1 *:opacity-50 *:transition-opacity hover:*:opacity-100"
           data-slot="combobox-chip-remove"
         >
           <XIcon aria-hidden="true" className="pointer-events-none" />
@@ -254,7 +255,10 @@ function ComboboxChipsInput({ className, ...props }: ComboboxPrimitive.Input.Pro
   return (
     <ComboboxPrimitive.Input
       data-slot="combobox-chip-input"
-      className={cn("min-w-16 flex-1 outline-none", className)}
+      className={cn(
+        "min-w-16 flex-1 outline-none pointer-coarse:relative pointer-coarse:z-1",
+        className,
+      )}
       {...props}
     />
   );

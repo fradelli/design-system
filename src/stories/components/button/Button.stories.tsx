@@ -1,7 +1,9 @@
 import { XIcon } from "@phosphor-icons/react/X";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, fn, userEvent, waitFor, within } from "storybook/test";
+import { ButtonGroup } from "../../../components/button-group/index.js";
 import { Button } from "../../../components/button/index.js";
+import { controlAt, emulateCoarsePointer, expectOwnBoxes } from "../../touch.js";
 
 const meta = {
   title: "Components/Button",
@@ -80,6 +82,104 @@ export const IconSizes: Story = {
       ))}
     </div>
   ),
+};
+
+const iconSizes = { "icon-xs": 20, "icon-sm": 24, icon: 28, "icon-lg": 32 } as const;
+
+/** With a finger, an icon button answers in 44 x 44 px and looks the same. */
+export const TouchArea: Story = {
+  args: { onClick: fn() },
+  beforeEach: emulateCoarsePointer,
+  render: ({ onClick }) => (
+    <div className="relative grid h-72 w-72 grid-cols-2 place-items-center">
+      {(Object.keys(iconSizes) as (keyof typeof iconSizes)[]).map((size) => (
+        <Button key={size} size={size} aria-label={size} onClick={onClick}>
+          <XIcon aria-hidden="true" />
+        </Button>
+      ))}
+      <Button size="icon" className="relative z-10" aria-label="relative" onClick={onClick}>
+        <XIcon aria-hidden="true" />
+      </Button>
+      <Button
+        size="icon"
+        className="absolute right-6 bottom-6"
+        aria-label="absolute"
+        onClick={onClick}
+      >
+        <XIcon aria-hidden="true" />
+      </Button>
+    </div>
+  ),
+  play: async ({ canvas, args }) => {
+    for (const button of canvas.getAllByRole("button")) {
+      const name = button.getAttribute("aria-label")!;
+      const { left, top, width, height } = button.getBoundingClientRect();
+      const visible = iconSizes[name as keyof typeof iconSizes] ?? iconSizes.icon;
+      await expect([width, height]).toEqual([visible, visible]);
+      const [x, y] = [left + width / 2, top + height / 2];
+      for (const [dx, dy] of [
+        [20, 0],
+        [-20, 0],
+        [0, 20],
+        [0, -20],
+      ] as const) {
+        const calls = (args.onClick as ReturnType<typeof fn>).mock.calls.length;
+        await fireEvent.click(document.elementFromPoint(x + dx, y + dy)!);
+        await expect(args.onClick).toHaveBeenCalledTimes(calls + 1);
+        await expect(controlAt(x + dx, y + dy)).toBe(button);
+        await expect(controlAt(x + dx * 1.2, y + dy * 1.2)).not.toBe(button);
+      }
+    }
+    await expect(getComputedStyle(canvas.getByLabelText("absolute")).position).toBe("absolute");
+  },
+};
+
+/** The area of a button never covers the visible box of another one. */
+export const TouchAreaNeighbors: Story = {
+  beforeEach: emulateCoarsePointer,
+  render: () => (
+    <div className="grid w-fit gap-1">
+      <div className="flex items-center gap-1">
+        <Button>Save</Button>
+        <Button size="icon" aria-label="Edit">
+          <XIcon aria-hidden="true" />
+        </Button>
+        <Button size="icon" disabled aria-label="Unavailable">
+          <XIcon aria-hidden="true" />
+        </Button>
+        <Button size="icon-xs" aria-label="Close">
+          <XIcon aria-hidden="true" />
+        </Button>
+        <Button>Cancel</Button>
+      </div>
+      {(["horizontal", "vertical"] as const).map((orientation) => (
+        <ButtonGroup key={orientation} orientation={orientation} aria-label={orientation}>
+          {["First", "Second", "Third"].map((name) => (
+            <Button key={name} variant="outline" size="icon" aria-label={`${name} ${orientation}`}>
+              <XIcon aria-hidden="true" />
+            </Button>
+          ))}
+        </ButtonGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const buttons = canvas.getAllByRole("button");
+    await expectOwnBoxes(buttons);
+
+    // In a group, the focused button is above the others.
+    for (const button of buttons.filter((button) => !button.matches(":disabled"))) {
+      await userEvent.tab();
+      await expect(button).toHaveFocus();
+      await expectOwnBoxes(buttons);
+    }
+
+    // The space between two buttons belongs to one of them.
+    const edit = canvas.getByLabelText("Edit").getBoundingClientRect();
+    await expect(controlAt(edit.left - 2, edit.top + edit.height / 2)).toBe(
+      canvas.getByLabelText("Edit"),
+    );
+  },
 };
 
 export const InteractionStates: Story = {

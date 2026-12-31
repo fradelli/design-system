@@ -19,8 +19,9 @@ canonical named components. The package root stays empty. Individual modules use
 implementations and work in Server Components and Client Components without a provider.
 `IconProps` retains the original SVG props, size, six weights, mirrored, alt, and ref.
 
-The application owns accessible labels, icon selection, touch target size, and domain
-meaning. Decorative icons are hidden from assistive technology and inherit currentColor.
+The application owns accessible labels, icon selection, and domain meaning. The icon sizes
+of `Button` provide the [touch area](shared-ui-style.md#touch-area-of-icon-buttons). For any
+other pressable icon, the application owns the touch target size. Decorative icons are hidden from assistive technology and inherit currentColor.
 Do not add a runtime `icons[name]` registry or import a namespace for dynamic lookup.
 
 ## Generation and release
