@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1
+
+### Patch Changes
+
+- c994b03: A person can drag an item of `DragProvider` with a mouse or a finger when the whole list is inside a `Dialog`, a `Sheet`, or a menu. Before, only the keyboard moved it there. A control inside the item still keeps its own press.
+
 ## 0.14.0
 
 ### Minor Changes
