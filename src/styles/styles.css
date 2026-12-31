@@ -866,6 +866,14 @@
       border-radius: calc(var(--fd-icon-radius) + var(--fd-icon-inset));
     }
 
+    /* Rounded paint must not cut corners off the rectangular touch target. */
+    .fd-icon-target::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: inherit;
+    }
+
     .fd-icon-target::before {
       content: "";
       position: absolute;

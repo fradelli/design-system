@@ -28,7 +28,7 @@ Use subtle elevation for cards above a grid and overlapping surfaces. Preserve t
 
 On a coarse primary pointer, icon-only Button sizes and NavigationItem reserve a physical 44 × 44 px minimum. The painted face stays at 20, 24, 28 or 32 px. Fine pointers retain compact sizing. Text buttons and InputGroupButton keep their existing sizes.
 
-Allow space for each target in rows, groups and absolute layouts. Gaps are outside the buttons. The decorative border uses ::before inside the target. Check for clipping and wrapping on narrow screens.
+Allow space for each target in rows, groups and absolute layouts. Gaps are outside the buttons. The decorative border uses ::before. The ::after layer fills the rounded corners inside the box and inherits pointer events. Reserve both for the component. Check for clipping and wrapping on narrow screens.
 
 ## First acceptance scenario
 
