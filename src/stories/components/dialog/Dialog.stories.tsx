@@ -9,6 +9,7 @@ import {
   DialogFooter,
 } from "../../../components/dialog/index.js";
 import { Button } from "../../../components/button/index.js";
+import { controlAt, emulateCoarsePointer } from "../../touch.js";
 
 const meta = { title: "Components/Dialog", component: Dialog } satisfies Meta<typeof Dialog>;
 export default meta;
@@ -52,5 +53,29 @@ export const FooterClose: StoryObj<typeof meta> = {
     const dialog = await page.findByRole("dialog", { name: "Resumo" });
     await userEvent.click(within(dialog).getByRole("button", { name: "Fechar" }));
     await waitFor(() => expect(trigger).toHaveFocus());
+  },
+};
+
+/** The touch area of the close button stays inside the dialog, which does not scroll sideways. */
+export const TouchClose: StoryObj<typeof meta> = {
+  beforeEach: emulateCoarsePointer,
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent closeLabel="Close details">
+        <DialogTitle>Details</DialogTitle>
+        <DialogDescription>Account settings</DialogDescription>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = await page.findByRole("dialog", { name: "Details" });
+    const close = within(dialog).getByRole("button", { name: "Close details" });
+    await waitFor(async () => {
+      const { left, bottom, width, height } = close.getBoundingClientRect();
+      await expect([width, height]).toEqual([44, 44]);
+      return expect(controlAt(left + 2, bottom - 2)).toBe(close);
+    });
+    await expect(dialog.scrollWidth).toBe(dialog.clientWidth);
   },
 };

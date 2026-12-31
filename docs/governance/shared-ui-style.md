@@ -24,6 +24,12 @@ Use a darker border and a lighter visible keyboard focus in the same color famil
 
 Use subtle elevation for cards above a grid and overlapping surfaces. Preserve the visible edge of each layered item. Use cards to group related content. Page layouts use the application surface directly.
 
+## Touch area of icon buttons
+
+On a coarse primary pointer, icon-only Button sizes and NavigationItem reserve a physical 44 × 44 px minimum. The painted face stays at 20, 24, 28 or 32 px. Fine pointers retain compact sizing. Text buttons and InputGroupButton keep their existing sizes.
+
+Allow space for each target in rows, groups and absolute layouts. Gaps are outside the buttons. The decorative border uses ::before. The ::after layer fills the rounded corners inside the box and inherits pointer events. Reserve both for the component. Check for clipping and wrapping on narrow screens.
+
 ## First acceptance scenario
 
 Generate Button, Field, Input, Checkbox and Dialog from the verified recipes. Keep existing public contracts where feasible and document breaking changes in a changeset. Build the package stylesheet with the component classes included. Install the local build in Kaizen and validate an activity form by keyboard and touch. Verify focus on open, Escape and return of focus, readable errors, preserved drafts and a single submission. Check checkbox states independently of application-specific execution rules. Compare the rendered controls with the preset before publishing.

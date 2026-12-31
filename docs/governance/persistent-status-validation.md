@@ -41,8 +41,8 @@ independent link resumes; a sibling Button opens destructive confirmation.
 Fixed placement and removal of layout reservations belong to the app. Existing
 Dialog controls focus and remains above the floating surface.
 
-The consumer's independent destructive action uses Button `size="icon-touch"`
-(44 CSS pixels) and Trash2 from the new explicit `@fradelli/ui/lucide-icons`
+The consumer's independent destructive action uses Button `size="icon"`
+(28 CSS pixels, with a touch area of 44) and Trash2 from the new explicit `@fradelli/ui/lucide-icons`
 entry. Only the currently consumed Lucide drawing is admitted in this iteration;
 legacy generated Phosphor paths remain unchanged. This is not a claim of a
 complete Lucide catalog migration.

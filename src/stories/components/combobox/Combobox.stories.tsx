@@ -4,12 +4,16 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import {
   Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
 } from "../../../components/combobox/index.js";
+import { emulateCoarsePointer, expectOwnBoxes } from "../../touch.js";
 
 type Result = { value: string; label: string; detail: string };
 
@@ -115,5 +119,30 @@ export const WithClear: Story = {
   ),
   play: async () => {
     await expectNoPageScroll();
+  },
+};
+
+/** With a finger, the area of a remove button covers neither another one nor the field. */
+export const Chips: Story = {
+  beforeEach: emulateCoarsePointer,
+  render: () => (
+    <Combobox
+      multiple
+      items={results.map((result) => result.label)}
+      defaultValue={["Textarea", "Combobox", "Toggle group", "Button group"]}
+    >
+      <ComboboxChips className="w-48">
+        {["Textarea", "Combobox", "Toggle group", "Button group"].map((label) => (
+          <ComboboxChip key={label}>{label}</ComboboxChip>
+        ))}
+        <ComboboxChipsInput aria-label="Components" />
+      </ComboboxChips>
+    </Combobox>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    await expectOwnBoxes([
+      ...canvasElement.querySelectorAll<HTMLElement>('[data-slot="combobox-chip-remove"]'),
+      canvas.getByLabelText("Components"),
+    ]);
   },
 };

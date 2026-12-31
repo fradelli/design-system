@@ -66,7 +66,7 @@ surface, border, and shadow. Use `StatusIndicator` from
 under reduced motion. Supply an accessible label or leave the dot decorative
 beside equivalent text. Consumers own fixed placement, safe-area/navigation
 offsets, timing, labels, and routes. The independent action can use Button
-`size="icon-touch"` and `Trash2` from `@fradelli/ui/lucide-icons`. See
+`size="icon"`, which has a 44 px touch area, and `Trash2` from `@fradelli/ui/lucide-icons`. See
 [source and validation](docs/governance/persistent-status-validation.md).
 
 #### Select
